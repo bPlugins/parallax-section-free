@@ -1,0 +1,27 @@
+# Ignore everything
+bundled
+dist/*
+!dist/*.php
+node_modules
+manual-deployment/
+zip/
+*.zip
+freemius-config.json
+
+# Video generator (local tooling, API key, generated media) — never committed
+video/
+
+# Local secrets (licence keys for testing)
+.env
+.env.*
+
+# Internal notes, editor settings and old release zips (not part of the public source)
+.DS_Store
+.claude/
+.vscode/
+workflow/
+PCPIssues.md
+RELEASE.md
+WPORG-AUDIT.md
+WPORG-AUDIT-MASTER.md
+todo.txt
