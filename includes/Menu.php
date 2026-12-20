@@ -2,7 +2,7 @@
 
 if ( !defined( 'ABSPATH' ) ) { exit; }
 
-class Menu {
+class PSB_Menu {
 	public function __construct() {
 		add_action( 'admin_menu', [ $this, 'adminMenu' ] );
 		// The Freemius SDK can empty this CPT's submenu at priority 999999999,
@@ -53,9 +53,6 @@ class Menu {
 	}
 
 	public function renderDashboardPage(){
-		if ( class_exists( '\PSB\Admin\PSB_PromoBanner' ) ) {
-			\PSB\Admin\PSB_PromoBanner::render_banner();
-		}
 		?>
 		<div
 			id='psbDashboard'
@@ -76,9 +73,11 @@ class Menu {
 			$asset = file_exists( PSB_DIR_PATH . 'build/admin-dashboard.asset.php' ) ? include PSB_DIR_PATH . 'build/admin-dashboard.asset.php' : [];
 			$ver   = isset( $asset['version'] ) ? $asset['version'] : PSB_VERSION;
 			wp_enqueue_style( 'psb-admin-dashboard', PSB_DIR_URL . 'build/admin-dashboard.css', [], $ver );
-			wp_enqueue_script( 'psb-admin-dashboard', PSB_DIR_URL . 'build/admin-dashboard.js', [ 'react', 'react-dom', 'wp-util' ], $ver, true );
-			wp_set_script_translations( 'psb-admin-dashboard', 'parallax-section', PSB_DIR_PATH . 'languages' );
+			// The build's own dependency list, plus the core data store (the Our Plugins page reads installed plugins) and wp.ajax.
+			$deps  = array_unique( array_merge( isset( $asset['dependencies'] ) ? (array) $asset['dependencies'] : [ 'react', 'react-dom' ], [ 'wp-core-data', 'wp-util' ] ) );
+			wp_enqueue_script( 'psb-admin-dashboard', PSB_DIR_URL . 'build/admin-dashboard.js', $deps, $ver, true );
+			wp_set_script_translations( 'psb-admin-dashboard', 'parallax-section' );
 		}
 	}
 }
-new Menu();
+new PSB_Menu();

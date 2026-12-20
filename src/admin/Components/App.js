@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
-import Pricing from '../../../../bpl-tools/Admin/Pricing';
-import FeatureCompare from '../../../../bpl-tools/Admin/FeatureCompare';
+// wordpress.org: the plans, prices and features ship with the plugin
+// (utils/product.json, refreshed by bin/product-data.js) instead of being
+// fetched from api.bplugins.com when an admin opens these pages.
+import Pricing from '../../../../bpl-tools/Admin/Pricing/Base';
+import FeatureCompare from '../../../../bpl-tools/Admin/FeatureCompare/Base';
+import product from '../utils/product.json';
 import OurPlugins from '../../../../bpl-tools/Admin/OurPlugins';
 
 import Layout from './Layout';
@@ -47,9 +51,9 @@ const App = (props) => {
 
 					<Route path='demos' element={<Demos demoInfo={demoInfo} {...appProps} />} />
 
-					<Route path='pricing' element={<Pricing pricingInfo={pricingInfo(props)}options={{}} {...appProps} />} />
+					<Route path='pricing' element={<Pricing {...appProps} pricingInfo={pricingInfo(props)} options={{}} product={product} />} />
 
-					<Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...appProps} />} />
+					<Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...appProps} product={product} />} />
 
 					<Route path='our-plugins' element={<OurPlugins {...appProps} />} />
 

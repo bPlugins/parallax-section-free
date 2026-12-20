@@ -12,11 +12,12 @@ if ( isset( $attributes['background']['image']['url'] ) ) {
 	$attributes['background']['image']['url'] = GetCSS::bgUrl( $attributes['background']['image']['url'] );
 }
 
-// Every value that goes into the CSS below is cleaned by GetCSS (no ; { } < > "),
-// so a setting cannot end its declaration or the <style> element.
-$minHeight     = GetCSS::val( $attributes['minHeight'] ?? '' );
-$verticalAlign = GetCSS::val( $attributes['verticalAlign'] ?? '' );
-$textAlign     = GetCSS::val( $attributes['textAlign'] ?? '' );
+// Every value that goes into the CSS below is cleaned and type-checked by GetCSS
+// (a length, a colour, a keyword…). A value of the wrong type is drawn with the
+// block.json default; the saved block is not changed.
+$minHeight     = GetCSS::length( $attributes['minHeight'] ?? '', '700px' );
+$verticalAlign = GetCSS::keyword( $attributes['verticalAlign'] ?? '', GetCSS::JUSTIFY, 'center' );
+$textAlign     = GetCSS::keyword( $attributes['textAlign'] ?? '', GetCSS::TEXT_ALIGN, 'center' );
 $speed         = $attributes['speed'] ?? '';
 
 // Styles

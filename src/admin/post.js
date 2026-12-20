@@ -2,14 +2,15 @@ import { __ } from '@wordpress/i18n';
 
 import './post.scss';
 
-window.copyBPlAdminShortcode = (id) => {
-	const input = document.querySelector(`#bPlAdminShortcode-${id} input`);
-	const tooltip = document.querySelector(`#bPlAdminShortcode-${id} .tooltip`);
+// Copy the shortcode when its field in the list table is clicked.
+const copyShortcode = (box) => {
+	const input = box.querySelector('input');
+	const tooltip = box.querySelector('.tooltip');
 
 	if (!input || !tooltip) return;
 
 	const setTooltip = (text) => {
-		tooltip.innerHTML = text;
+		tooltip.textContent = text;
 	};
 
 	const reset = () => {
@@ -43,3 +44,10 @@ window.copyBPlAdminShortcode = (id) => {
 		onFailure();
 	}
 };
+
+document.addEventListener('click', (e) => {
+	const box = e.target.closest?.('.psbAdminShortcode');
+	if (box && e.target.matches('input')) {
+		copyShortcode(box);
+	}
+});

@@ -1,9 +1,9 @@
 {
   "name": "parallax-section",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "Parallax Section Block: add parallax scrolling effects to sections.",
   "author": "bPlugins",
-  "license": "GPL-2.0-or-later",
+  "license": "GPL-3.0-or-later",
   "main": "build/index.js",
   "scripts": {
     "packages-update": "wp-scripts packages-update",
@@ -21,6 +21,7 @@
     "pluginzip": "node bin/plugin-zip.js",
     "plugin-zip": "node bin/plugin-zip.js",
     "zip": "node bin/release-zip.js",
+    "product-data": "node bin/product-data.js",
     "release": "npm run check-version && npm run build && npm run pluginzip",
     "bundle": "npm run lint && npm run check-version && npm run build && npm run i18n && npm run pluginzip",
     "video": "node video/make-video.js",

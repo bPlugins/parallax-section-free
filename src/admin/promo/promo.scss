@@ -1,5 +1,5 @@
 /**
- * "Unlock Parallax Pro" document-sidebar panel (shortcode editor, free sites only).
+ * "Parallax Section Pro" document-sidebar panel (shortcode editor, free sites only).
  * The mini previews are pure CSS loops — no images to load.
  */
 
@@ -680,21 +680,6 @@ $pink: #f472b6;
 		background: #d1fae5;
 	}
 
-	// Pro section on a free site: visible but locked → pricing.
-	&.is-locked {
-		text-decoration: none;
-		color: #757575;
-		background: #f6f7f7;
-		border-style: dashed;
-
-		.block-editor-block-icon {
-			opacity: 0.55;
-		}
-
-		&:hover {
-			color: #1e1e1e;
-		}
-	}
 }
 
 // "These blocks come with Parallax Section Pro, a separate plugin."

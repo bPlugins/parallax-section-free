@@ -22,6 +22,62 @@ class GetCSS{
 		return trim( str_replace( [ ';', '{', '}', '<', '>', '"', '\\' ], '', $value ) );
 	}
 
+	/*
+	 * Validators (wordpress.org review, SEC-4). Each one returns the cleaned value when
+	 * it is the expected type, '' when it is empty (as before), and the given default
+	 * when it is anything else. The saved block is never changed: an odd value is only
+	 * replaced while the page is drawn. Every format the block settings produce passes
+	 * (UnitControl lengths, box sides, hex/rgb/hsl colours, preset variables, linear/
+	 * radial/conic gradients, the keyword selects). Mirrors src/utils/css.js.
+	 */
+
+	// Nothing that can load a file, hide text from a reader of the CSS, or escape.
+	static function isSafe( $v ) {
+		return ! preg_match( '/url\s*\(|\/\*|\*\/|expression\s*\(|@import|javascript:|behaviou?r\s*:|-moz-binding/i', $v );
+	}
+
+	private static function check( $value, $pattern, $default ) {
+		$v = self::val( $value );
+		if ( '' === $v ) {
+			return '';
+		}
+		return ( self::isSafe( $v ) && preg_match( $pattern, $v ) ) ? $v : self::val( $default );
+	}
+
+	// A length: 20px, 1.5em, 80vh, 50%, 0, auto, calc()/clamp()/min()/max()/var().
+	static function length( $value, $default = '' ) {
+		return self::check( $value, '/^(?:-?(?:\d+|\d*\.\d+)(?:px|em|rem|%|vh|vw|vmin|vmax|svh|lvh|dvh|svw|lvw|dvw|ch|ex|pt|pc|cm|mm|in|fr)?|auto|inherit|initial|unset|fit-content|min-content|max-content|(?:calc|clamp|min|max|var)\(.*\))$/i', $default );
+	}
+
+	// A colour: #hex, rgb()/rgba()/hsl()/hsla() and other colour functions, var(--…), a colour name.
+	static function color( $value, $default = '' ) {
+		return self::check( $value, '/^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\([^;]*\)|var\(--[\w-]+(?:\s*,[^;]*)?\)|[a-z]+)$/i', $default );
+	}
+
+	// A gradient (one or more): linear-, radial-, conic- or repeating-…-gradient(…).
+	static function gradient( $value, $default = '' ) {
+		return self::check( $value, '/^(?:repeating-)?(?:linear|radial|conic)-gradient\(.*\)$/i', $default );
+	}
+
+	// One of the given keywords.
+	static function keyword( $value, $allowed, $default = '' ) {
+		$v = self::val( $value );
+		if ( '' === $v ) {
+			return '';
+		}
+		return in_array( strtolower( $v ), array_merge( $allowed, [ 'inherit', 'initial', 'unset' ] ), true ) ? $v : $default;
+	}
+
+	// background-position / background-size: keywords and lengths only, e.g. "center center", "50% 20px", "cover".
+	static function bgPlace( $value, $default = '' ) {
+		return self::check( $value, '/^[a-z0-9.%\s-]+$/i', $default );
+	}
+
+	const JUSTIFY = [ 'flex-start', 'center', 'flex-end', 'start', 'end', 'top', 'bottom', 'space-between', 'space-around', 'space-evenly', 'stretch', 'normal' ];
+	const TEXT_ALIGN = [ 'left', 'center', 'right', 'justify', 'start', 'end' ];
+	const REPEAT = [ 'repeat', 'no-repeat', 'repeat-x', 'repeat-y', 'space', 'round' ];
+	const ATTACHMENT = [ 'scroll', 'fixed', 'local' ];
+
 	static function isValidCSS($property, $value) {
 		if ( empty( $value ) && $value !== '0' && $value !== 0 ) {
 			return '';
@@ -57,6 +113,15 @@ class GetCSS{
 		$size = $bg['size'] ?? '';
 		$overlayColor = $bg['overlayColor'] ?? '';
 
+		// Defaults: the block.json defaults of the Parallax Section block.
+		$gradient     = self::gradient( $gradient, 'linear-gradient(to bottom, #0f172a, #1e293b)' );
+		$color        = self::color( $color, '#000' );
+		$overlayColor = self::color( $overlayColor, 'rgba(0, 0, 0, 0.70)' );
+		$position     = self::bgPlace( $position, 'center center' );
+		$size         = self::bgPlace( $size, 'cover' );
+		$repeat       = self::keyword( $repeat, self::REPEAT, 'no-repeat' );
+		$attachment   = self::keyword( $attachment, self::ATTACHMENT, '' );
+
 		if ( 'gradient' === $type && $isGradient ) {
 			$styles = self::isValidCSS('background', $gradient);
 		} elseif ( 'image' === $type && $isImage ) {
@@ -81,11 +146,52 @@ class GetCSS{
 		$space = is_array( $space ) ? $space : [];
 		$side = $space['side'] ?? 2;
 		$v = function ( $key ) use ( $space ) {
-			return self::val( $space[ $key ] ?? '0px' );
+			return self::length( $space[ $key ] ?? '0px', '0px' );
 		};
 
 		$styles = ( 2 === $side ) ? $v( 'vertical' ) . ' ' . $v( 'horizontal' ) : $v( 'top' ) . ' ' . $v( 'right' ) . ' ' . $v( 'bottom' ) . ' ' . $v( 'left' );
 
 		return $styles;
+	}
+
+	/*
+	 * Parallax Layers (src/blocks/parallax-layers/render.php). Mirrors that block's utils/style.js.
+	 */
+
+	// Four box sides ("top right bottom left"), each a length; a missing side is 0.
+	static function box( $b ) {
+		if ( ! is_array( $b ) ) {
+			return '';
+		}
+		$out = [];
+		foreach ( [ 'top', 'right', 'bottom', 'left' ] as $side ) {
+			$v     = isset( $b[ $side ] ) ? self::length( $b[ $side ], '0' ) : '';
+			$out[] = '' === $v ? '0' : $v;
+		}
+		return implode( ' ', $out );
+	}
+
+	// The backdrop style of a Parallax Layers block. Defaults = that block's block.json defaults.
+	static function layersBgStyle( $bg ) {
+		$bg   = is_array( $bg ) ? $bg : [];
+		$type = $bg['type'] ?? 'solid';
+		if ( 'gradient' === $type ) {
+			return 'background-image:' . self::gradient( $bg['gradient'] ?? '', 'linear-gradient(135deg, #0f172a, #312e81)' ) . ';';
+		}
+		$url = self::bgUrl( $bg['image']['url'] ?? '' ); // Bundled default image, see bgUrl().
+		if ( 'image' === $type && $url ) {
+			$css  = 'background-image:url("' . esc_url( $url ) . '");';
+			$css .= 'background-position:' . self::bgPlace( $bg['position'] ?? 'center center', 'center center' ) . ';';
+			$css .= 'background-size:' . ( self::bgPlace( $bg['size'] ?? '', 'cover' ) ?: 'cover' ) . ';';
+			$css .= 'background-repeat:' . ( self::keyword( $bg['repeat'] ?? '', self::REPEAT, 'no-repeat' ) ?: 'no-repeat' ) . ';';
+			if ( ! empty( $bg['attachment'] ) ) {
+				$css .= 'background-attachment:' . self::keyword( $bg['attachment'], self::ATTACHMENT, 'scroll' ) . ';';
+			}
+			if ( ! empty( $bg['overlayColor'] ) ) {
+				$css .= 'background-color:' . self::color( $bg['overlayColor'], 'transparent' ) . ';background-blend-mode:overlay;';
+			}
+			return $css;
+		}
+		return 'background-color:' . self::color( $bg['color'] ?? '', '#0b1020' ) . ';';
 	}
 }

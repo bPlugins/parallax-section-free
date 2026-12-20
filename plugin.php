@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Parallax Section Block – Add Parallax Scrolling Effects to Sections
  * Description: Makes background element scrolls slower than foreground content.
- * Version: 2.6.0
+ * Version: 2.6.1
  * Requires at least: 6.5
  * Requires PHP: 7.1
  * Author: bPlugins
@@ -21,9 +21,12 @@ if ( !defined( 'ABSPATH' ) ) { exit; }
 // instead of loading twice. Pro contains everything this plugin does, so saved
 // content keeps working.
 if ( function_exists( 'ps_fs' ) ) {
-	ps_fs()->set_basename( false, __FILE__ );
+	// Pro (the full Freemius SDK) handles the free/Pro switch; this copy only calls it when it exists.
+	if ( method_exists( ps_fs(), 'set_basename' ) ) {
+		ps_fs()->set_basename( false, __FILE__ );
+	}
 } else {
-define( 'PSB_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) ? time() : '2.6.0' );
+define( 'PSB_VERSION', '2.6.1' );
 define( 'PSB_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'PSB_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -141,26 +144,10 @@ if( !class_exists( 'PSBPlugin' ) ){
 	new PSBPlugin();
 }
 
-// "Help & Demos" and, during the sale, a short sale link beside Deactivate on
-// the Plugins screen. Plain WordPress link styling (wordpress.org Guideline 11).
+// "Help & Demos" beside Deactivate on the Plugins screen. Plain WordPress link styling (wordpress.org Guideline 11).
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function( $links ) {
 	if ( current_user_can( 'manage_options' ) ) {
 		$links[] = '<a href="' . esc_url( admin_url( 'edit.php?post_type=parallax-section&page=parallax-section-dashboard#/welcome' ) ) . '">' . esc_html__( 'Help & Demos', 'parallax-section' ) . '</a>';
-
-		// Black Friday: opens the in-admin sale page (includes/Deal.php) while the sale runs on a free site.
-		if ( class_exists( '\PSB\Admin\Deal' ) && \PSB\Admin\Deal::isActive() ) {
-			$links['bfcm-deal'] = sprintf(
-				'<a href="%s">%s</a>',
-				esc_url( \PSB\Admin\Deal::url() ),
-				esc_html(
-					sprintf(
-						/* translators: %s: The discount, e.g. "45%" or "up to 60%". */
-						__( 'Save %s on Pro', 'parallax-section' ),
-						\PSB\Admin\Deal::offText()
-					)
-				)
-			);
-		}
 	}
 	return $links;
 } );
@@ -178,10 +165,6 @@ new PSB_ShortCode();
 new PSB_CustomColumn();
 new PSB_Enqueue();
 new PSB_DisabledBlocks();
-
-// Black Friday sale page (bpl-tools DealPage). Holds the sale facts the campaign card and the plugins-page link read.
-require_once PSB_DIR_PATH . 'includes/Deal.php';
-require_once PSB_DIR_PATH . 'includes/BFCMCamping.php';
 
 // Inside the else: when Pro has taken over, the code above is skipped and
 // Pro loads its own copies of these files.

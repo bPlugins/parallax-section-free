@@ -36,7 +36,7 @@ if ( ! class_exists( 'PSB_Enqueue' ) ) {
 			$asset = $this->asset( 'admin-promo' );
 			wp_enqueue_script( 'psb-admin-promo', PSB_DIR_URL . 'build/admin-promo.js', $asset['dependencies'], $asset['version'], true );
 			wp_enqueue_style( 'psb-admin-promo', PSB_DIR_URL . 'build/admin-promo.css', [], $asset['version'] );
-			wp_set_script_translations( 'psb-admin-promo', 'parallax-section', PSB_DIR_PATH . 'languages' );
+			wp_set_script_translations( 'psb-admin-promo', 'parallax-section' );
 			wp_add_inline_script(
 				'psb-admin-promo',
 				'window.psbPromo = ' . wp_json_encode( [
@@ -59,7 +59,7 @@ if ( ! class_exists( 'PSB_Enqueue' ) ) {
 			$asset = $this->asset( 'admin-post' );
 			wp_enqueue_script( 'psb-admin-post', PSB_DIR_URL . 'build/admin-post.js', $asset['dependencies'], $asset['version'], true );
 			wp_enqueue_style( 'psb-admin-post', PSB_DIR_URL . 'build/admin-post.css', [], $asset['version'] );
-			wp_set_script_translations( 'psb-admin-post', 'parallax-section', PSB_DIR_PATH . 'languages' );
+			wp_set_script_translations( 'psb-admin-post', 'parallax-section' );
 		}
 
 		/**

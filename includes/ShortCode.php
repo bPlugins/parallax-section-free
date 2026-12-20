@@ -48,7 +48,8 @@ if ( ! class_exists( 'PSB_ShortCode' ) ) {
 			// (skip any whitespace-only "freeform" entries parse_blocks may add).
 			foreach ( parse_blocks( $post->post_content ) as $block ) {
 				if ( ! empty( $block['blockName'] ) ) {
-					return render_block( $block );
+					// Only this plugin's sections (free and Pro blocks are all psb/*).
+					return 0 === strpos( $block['blockName'], 'psb/' ) ? render_block( $block ) : '';
 				}
 			}
 			return '';

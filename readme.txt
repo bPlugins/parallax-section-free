@@ -2,8 +2,8 @@
 Contributors: bplugins, abuhayat, sojibislam9878
 Tags: parallax, scroll effect, background, section, animation
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 2.6.0
+Tested up to: 7.2
+Stable tag: 2.6.1
 Requires PHP: 7.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -70,24 +70,15 @@ Parallax Section Pro is a separate plugin, sold at [bplugins.com](https://bplugi
 - Did you like this plugin? Dislike it? Do you have a feature request? [Please share your feedback with us](mailto:support@bplugins.com 'Send feedback')
 
 
-### Check out the Parent Plugin of this plugin-
-
-[**B Blocks**](https://bblockswp.com) – A blocks collection and page building tool for Gutenberg.
-
-
 ### Check out our other WordPress Plugins-
 
 [**Html5 Video Player**](https://bplugins.com/products/html5-video-player/) – Display videos as single and playlist in multiple skins.
 
 [**PDF Poster**](https://bplugins.com/products/pdf-poster/) – Display/Embed PDF files with different styles.
 
-[**Html5 Audio Player**](https://bplugins.com/products/html5-audio-player/) – Listen audios with awesome visuals.
-
 [**StreamCast**](https://bplugins.com/products/streamcast-radio-player/) – Customizable radio player with different skins.
 
 [**3D Viewer**](https://bplugins.com/products/3d-viewer/) – Embed 3D models and 3D products with interaction.
-
-[**Advanced Post Block**](https://bplugins.com/products/advanced-post-block/) – Show posts and custom posts in different layouts.
 
 
 ### Enjoying Parallax Section Block?
@@ -143,20 +134,26 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 = Where do I report security bugs found in this plugin? =
 
-Please report security bugs found in the source code of the Parallax Section block – Parallax scrolling effects in section. plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc6a7-396f-420f-a049-09ff1c112b7f). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+Please report security bugs found in the source code of the Parallax Section Block plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fc6a7-396f-420f-a049-09ff1c112b7f). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 
 == Source code ==
 
-The JavaScript and CSS in the plugin's `build` folder are compiled. The human-readable source is included in the plugin itself, in the `src` folder, together with the build files `package.json`, `package-lock.json`, `webpack.config.js` and `build-tools`.
+The JavaScript and CSS in the plugin's `build` folder are compiled. The human-readable source is included in the plugin itself, in the `src` folder, together with the build files `package.json`, `package-lock.json`, `webpack.config.js` and `build-tools`. The same source, with the build scripts in `bin`, is in our public repository https://github.com/bPlugins/parallax-section-free (tag v2.6.1 for this release).
 
-Some editor controls and dashboard components come from bpl-tools, our shared open-source library: https://github.com/bPlugins/bpl-tools (this release was built from commit 4f63ee38fec0034621560829b70966cdf3fb2592).
+Some editor controls and dashboard components come from bpl-tools, our shared open-source library: https://github.com/bPlugins/bpl-tools (this release was built from tag v2.3.1, commit 5e007c556effbd06b347a8d557c5407b3c9d8524).
+
+The usage-data opt-in in `vendor/freemius-lite` is our freemius-lite library. Its two scripts (`build/opt-in-form.js`, `build/admin-notice.js`) are built from the source in https://github.com/bPlugins/freemius-lite (`src/opt-in`, with `npm run build`); our copy only gets this plugin's own names, by `bin/scope-fs-lite.js` in the repository above.
+
+Libraries included in the build: React Router 7 (MIT) in the dashboard, and freemius-lite 2.12.0 (bPlugins, GPLv2 or later, like this plugin) in `vendor/freemius-lite`.
+
+Images: `public/images/parallax-section-default.jpg` (the default section background) is "landscape-mountains-clouds-rocks" by Pixel.la, CC0 1.0 (public domain), from https://commons.wikimedia.org/wiki/File:Landscape-mountains-clouds-rocks_(24244255241).jpg . The plugin icon and `public/images/how-to-use.svg` are our own work, GPLv2 or later.
 
 To build the plugin yourself (Node.js 18 or newer):
 
 1. Put the `parallax-section` folder and bpl-tools side by side in the same folder, for example `wp-content/plugins`:
    `git clone https://github.com/bPlugins/bpl-tools.git`
-   `git -C bpl-tools checkout 4f63ee38fec0034621560829b70966cdf3fb2592`
+   `git -C bpl-tools checkout v2.3.1`
 2. In the `parallax-section` folder, run `npm ci` and then `npm run build`.
 
 The build is written to the `build` folder. bpl-tools needs no install of its own; it uses the packages installed in `parallax-section`.
@@ -164,12 +161,7 @@ The build is written to the `build` folder. bpl-tools needs no install of its ow
 
 == External services ==
 
-The blocks load nothing from other servers on your site's front end, and their default background image is included in the plugin. A few admin screens connect to the services below, and only when you open those screens or click the buttons described.
-
-= bPlugins product API (api.bplugins.com) =
-
-Shows the current Pro plans, prices and features on the plugin's Pricing, Feature Comparison and sale pages in the dashboard. The request is sent when an administrator opens one of those pages. It sends only the product ID; like any web request, it also reveals your server's or browser's IP address.
-Run by bPlugins: [Terms of service](https://bplugins.com/terms-of-service/), [Privacy policy](https://bplugins.com/privacy-policy/).
+The blocks load nothing from other servers on your site's front end, and their default background image is included in the plugin. The plans, prices and plugin lists in the dashboard are included in the plugin too. Only the services below are ever contacted, and only after you opt in or click the buttons described.
 
 = Usage data opt-in (api.bplugins.com and Freemius) =
 
@@ -178,13 +170,8 @@ After activation the plugin asks whether you want to share usage data. Nothing i
 
 = Freemius checkout (checkout.freemius.com) =
 
-Used to buy Parallax Section Pro. The checkout opens only when an administrator clicks a Buy button on the Pricing or sale page. It receives the product ID, the plan and licence count chosen, and any coupon. The details you then enter (name, email, payment) go to Freemius, which processes the payment.
+Used to buy Parallax Section Pro. The checkout opens only when an administrator clicks a Buy button on the Pricing page. It receives the product ID, the plan and licence count chosen, and any coupon. The details you then enter (name, email, payment) go to Freemius, which processes the payment.
 [Freemius terms](https://freemius.com/terms/), [Freemius privacy policy](https://freemius.com/privacy/).
-
-= WordPress.org plugin directory (api.wordpress.org) =
-
-The "Our Plugins" page in the dashboard lists other bPlugins plugins from WordPress.org. The request is sent when an administrator opens that page and asks only for plugins by the author "bplugins".
-[WordPress.org privacy policy](https://wordpress.org/about/privacy/).
 
 = Demos and videos (sectionswp.com, YouTube) =
 
@@ -198,6 +185,18 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 
 
 == Changelog ==
+
+= 2.6.1 - 17 December 2026 =
+* Removed: the Black Friday deal page, the offer card and the Plugins-page sale link (the sale has ended)
+* Security: section style values are checked before they go into the page (a wrong value is drawn with the default)
+* Security: the [parallax_section] shortcode now shows only Parallax Section blocks
+* Improved: the Pricing and Feature Comparison pages use data included in the plugin; the dashboard contacts no server
+* Improved: the usage-data opt-in loads its files only where needed and never deactivates another plugin
+* Fixed: the dashboard "Start Now" button now works on sites installed in a sub-folder
+* Fixed: a PHP 8.2 notice from the usage-data opt-in
+* Removed: unused files and old translation files (translations come from translate.wordpress.org)
+* Changed: a new default background photo (a misty mountain view, public domain); sections that use your own image are not affected
+* Tested with WordPress 7.2
 
 = 2.6.0 - 6 December 2026 =
 * Parallax Section Pro is now a separate plugin; this free plugin holds only the free blocks. Saved content keeps working, and with Pro active everything works as before
@@ -226,29 +225,29 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 * Improved: Admin dashboard layout compatibility and dismiss handling for promotional notices
 
 = 2.4.1 - 12 November 2026 =
-* Fixed: the Particle and Leaf effects now keep their text in view on long pages and when a page has more than one Particle section
-* Fixed: Parallax Cube autoplay no longer stops whenever the mouse is anywhere over the section; it pauses only while you point at the cube or its controls
-* Fixed: in the Parallax Testimonials Coverflow Deck style, the front card now shows the card background you choose instead of always turning dark navy
+* Fixed: the Particle and Leaf effects now keep their text in view on long pages and when a page has more than one Particle section (Pro)
+* Fixed: Parallax Cube autoplay no longer stops whenever the mouse is anywhere over the section; it pauses only while you point at the cube or its controls (Pro)
+* Fixed: in the Parallax Testimonials Coverflow Deck style, the front card now shows the card background you choose instead of always turning dark navy (Pro)
 * Fixed: Parallax Section no longer removes icons and other SVG graphics (social icons, icon blocks) from the content inside it
 * Fixed: Parallax Section effects now match the editor — the same height and the same spacing between blocks on the live page; the vertical alignment buttons now work for every effect
 * Fixed: a Parallax Section speed of 0 now keeps the background still, as the setting says
-* Fixed: the Particle and Leaf effects now respect the visitor's "reduce motion" setting, and the Particle effect pauses while it is off screen
-* Fixed: long text in the Leaf effect is no longer cut off on phones
+* Fixed: the Particle and Leaf effects now respect the visitor's "reduce motion" setting, and the Particle effect pauses while it is off screen (Pro)
+* Fixed: long text in the Leaf effect is no longer cut off on phones (Pro)
 * Fixed: the Default effect's background no longer spills out of the section while the page loads
 * Fixed: Parallax Section effects now start even when a caching plugin delays the page's scripts
-* Fixed: the Blur effect now lines up correctly when content above it loads late
-* Improved: the Particle cube position settings are now called "Distance from top" and "Distance from right", and the phone values apply on all phone sizes
+* Fixed: the Blur effect now lines up correctly when content above it loads late (Pro)
+* Improved: the Particle cube position settings are now called "Distance from top" and "Distance from right", and the phone values apply on all phone sizes (Pro)
 * Fixed: Parallax Layers now spaces its layers on the live page exactly as in the editor — by the "Gap between layers" setting, without extra theme margins
-* Fixed: Parallax Cube's Mouse scroll pin now stays pinned on themes that hide page overflow
-* Fixed: in the editor, the Parallax Cube face you are previewing no longer loses its place when you add or remove that face's image
-* Fixed: Parallax Testimonials' Mouse scroll pin now stays pinned on themes that hide page overflow
-* Fixed: Parallax Testimonials autoplay now pauses only while you point at a card or the controls, not anywhere across the section's content area
-* Fixed: in the Parallax Tilt Card Split Media style on phones, the scrolling card image no longer shows its edge
-* Fixed: in the editor, changing a Parallax Tilt Card's alignment no longer makes its scrolling images show their edges
-* Fixed: in the editor, changing a Parallax CTA's section padding now also limits how far its content floats, so the band never drifts past the section edge
-* Fixed: in the Parallax Skills Cloud Magnetic Tag Wall style, tags pulled toward the pointer no longer slide on top of each other
-* Fixed: in the editor, changing Horizontal Scroll Parallax's direction, mobile mode, background text style or card height no longer switches off the Focus / 3D Tilt card preview
-* Fixed: better compatibility with themes and other plugins — the Parallax Section styles no longer use a shared "fadeIn" animation name or change every dashicon on the page, and the Particle / Leaf effects no longer repeat the same HTML id when a page has more than one
+* Fixed: Parallax Cube's Mouse scroll pin now stays pinned on themes that hide page overflow (Pro)
+* Fixed: in the editor, the Parallax Cube face you are previewing no longer loses its place when you add or remove that face's image (Pro)
+* Fixed: Parallax Testimonials' Mouse scroll pin now stays pinned on themes that hide page overflow (Pro)
+* Fixed: Parallax Testimonials autoplay now pauses only while you point at a card or the controls, not anywhere across the section's content area (Pro)
+* Fixed: in the Parallax Tilt Card Split Media style on phones, the scrolling card image no longer shows its edge (Pro)
+* Fixed: in the editor, changing a Parallax Tilt Card's alignment no longer makes its scrolling images show their edges (Pro)
+* Fixed: in the editor, changing a Parallax CTA's section padding now also limits how far its content floats, so the band never drifts past the section edge (Pro)
+* Fixed: in the Parallax Skills Cloud Magnetic Tag Wall style, tags pulled toward the pointer no longer slide on top of each other (Pro)
+* Fixed: in the editor, changing Horizontal Scroll Parallax's direction, mobile mode, background text style or card height no longer switches off the Focus / 3D Tilt card preview (Pro)
+* Fixed: better compatibility with themes and other plugins — the Parallax Section styles no longer use a shared "fadeIn" animation name or change every dashicon on the page, and the Particle / Leaf effects no longer repeat the same HTML id when a page has more than one (Pro)
 
 = 2.4.0 - 10 November 2026 =
 * New Pro block: Cinematic Reveal — the section pins and your image or video grows to full screen as visitors scroll
@@ -305,12 +304,12 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
  * Update Freemius Lite SDK
 
 = 2.0.0 =
-* 5 New Theme Added
-1. Blur Effect Parallax
-2. Vertical Parallax
-3. Particle Parallax
-4. Three Image Parallax
-5. Row Scroll Parallax
+* 5 new themes (now in Parallax Section Pro)
+1. Blur Effect Parallax (Pro)
+2. Vertical Parallax (Pro)
+3. Particle Parallax (Pro)
+4. Three Image Parallax (Pro)
+5. Row Scroll Parallax (Pro)
 
 = 1.0.9 =
 * Fix Iframe issue
@@ -344,6 +343,9 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 * Initial Release.
 
 == Upgrade Notice ==
+
+= 2.6.1 =
+The ended Black Friday deal page, offer card and sale link are removed.
 
 = 2.6.0 =
 Pro is now a separate plugin (saved content keeps working), no more "Upgrade now" popup for visitors, a bundled default image and security fixes.

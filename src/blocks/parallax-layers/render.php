@@ -12,47 +12,10 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-if ( ! function_exists( 'psb_layers_css_val' ) ) {
-	function psb_layers_css_val( $v ) {
-		return trim( str_replace( [ ';', '{', '}', '<', '>', '"' ], '', (string) $v ) );
-	}
+use PSB\GetCSS as GetCSS;
 
-	function psb_layers_box( $b ) {
-		if ( ! is_array( $b ) ) {
-			return '';
-		}
-		$out = [];
-		foreach ( [ 'top', 'right', 'bottom', 'left' ] as $side ) {
-			$v     = isset( $b[ $side ] ) ? psb_layers_css_val( $b[ $side ] ) : '';
-			$out[] = '' === $v ? '0' : $v;
-		}
-		return implode( ' ', $out );
-	}
-
-	function psb_layers_bg_style( $bg ) {
-		$bg   = is_array( $bg ) ? $bg : [];
-		$type = $bg['type'] ?? 'solid';
-		if ( 'gradient' === $type ) {
-			return 'background-image:' . psb_layers_css_val( $bg['gradient'] ?? '' ) . ';';
-		}
-		$url = \PSB\GetCSS::bgUrl( $bg['image']['url'] ?? '' ); // Bundled default image, see GetCSS::bgUrl().
-		if ( 'image' === $type && $url ) {
-			$css  = 'background-image:url("' . esc_url( $url ) . '");';
-			$css .= 'background-position:' . psb_layers_css_val( $bg['position'] ?? 'center center' ) . ';';
-			$css .= 'background-size:' . ( psb_layers_css_val( $bg['size'] ?? '' ) ?: 'cover' ) . ';';
-			$css .= 'background-repeat:' . ( psb_layers_css_val( $bg['repeat'] ?? '' ) ?: 'no-repeat' ) . ';';
-			if ( ! empty( $bg['attachment'] ) ) {
-				$css .= 'background-attachment:' . psb_layers_css_val( $bg['attachment'] ) . ';';
-			}
-			if ( ! empty( $bg['overlayColor'] ) ) {
-				$css .= 'background-color:' . psb_layers_css_val( $bg['overlayColor'] ) . ';background-blend-mode:overlay;';
-			}
-			return $css;
-		}
-		return 'background-color:' . psb_layers_css_val( $bg['color'] ?? '' ) . ';';
-	}
-}
-
+// Every value is cleaned and type-checked by PSB\GetCSS (includes/GetCSS.php); a value
+// of the wrong type is drawn with the block.json default, the saved block is unchanged.
 $a = $attributes;
 
 // Same as bgOverhang() in src/utils/motion/layers.js (RANGE 240).
@@ -60,18 +23,18 @@ $psb_over = (int) ceil( abs( (float) ( $a['bgSpeed'] ?? 0.3 ) ) * 240 * ( (float
 
 $psb_valign = [ 'top' => 'flex-start', 'center' => 'center', 'bottom' => 'flex-end' ];
 $psb_vars   = [
-	'--psb-mh-d'    => psb_layers_css_val( $a['minHeight']['desktop'] ?? '' ),
-	'--psb-mh-t'    => psb_layers_css_val( $a['minHeight']['tablet'] ?? '' ),
-	'--psb-mh-m'    => psb_layers_css_val( $a['minHeight']['mobile'] ?? '' ),
-	'--psb-pad-d'   => psb_layers_box( $a['padding']['desktop'] ?? null ),
-	'--psb-pad-t'   => psb_layers_box( $a['padding']['tablet'] ?? null ),
-	'--psb-pad-m'   => psb_layers_box( $a['padding']['mobile'] ?? null ),
-	'--psb-gap'     => psb_layers_css_val( $a['gap'] ?? '' ),
-	'--psb-max'     => 'boxed' === ( $a['contentWidth'] ?? 'boxed' ) ? ( psb_layers_css_val( $a['maxWidth'] ?? '' ) ?: '1140px' ) : 'none',
+	'--psb-mh-d'    => GetCSS::length( $a['minHeight']['desktop'] ?? '', '80vh' ),
+	'--psb-mh-t'    => GetCSS::length( $a['minHeight']['tablet'] ?? '', '70vh' ),
+	'--psb-mh-m'    => GetCSS::length( $a['minHeight']['mobile'] ?? '', '60vh' ),
+	'--psb-pad-d'   => GetCSS::box( $a['padding']['desktop'] ?? null ),
+	'--psb-pad-t'   => GetCSS::box( $a['padding']['tablet'] ?? null ),
+	'--psb-pad-m'   => GetCSS::box( $a['padding']['mobile'] ?? null ),
+	'--psb-gap'     => GetCSS::length( $a['gap'] ?? '', '20px' ),
+	'--psb-max'     => 'boxed' === ( $a['contentWidth'] ?? 'boxed' ) ? ( GetCSS::length( $a['maxWidth'] ?? '', '1140px' ) ?: '1140px' ) : 'none',
 	'--psb-valign'  => $psb_valign[ $a['verticalAlign'] ?? 'center' ] ?? 'center',
-	'--psb-talign'  => psb_layers_css_val( $a['textAlign'] ?? '' ) ?: 'center',
-	'--psb-color'   => psb_layers_css_val( $a['textColor'] ?? '' ),
-	'--psb-overlay' => psb_layers_css_val( $a['overlayColor'] ?? '' ) ?: 'transparent',
+	'--psb-talign'  => GetCSS::keyword( $a['textAlign'] ?? '', GetCSS::TEXT_ALIGN, 'center' ) ?: 'center',
+	'--psb-color'   => GetCSS::color( $a['textColor'] ?? '', '#ffffff' ),
+	'--psb-overlay' => GetCSS::color( $a['overlayColor'] ?? '', 'rgba(7, 11, 24, 0.55)' ) ?: 'transparent',
 	'--psb-bg-over' => $psb_over . 'px',
 ];
 $psb_style = '';
@@ -101,7 +64,7 @@ $psb_wrapper = get_block_wrapper_attributes( [
 ?>
 <div style="<?php echo esc_attr( $psb_style ); ?>" <?php echo $psb_wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes. ?>>
 	<div class="psbLayers__backdrop" aria-hidden="true">
-		<div class="psbLayers__bg" style="<?php echo esc_attr( psb_layers_bg_style( $a['background'] ?? [] ) ); ?>"></div>
+		<div class="psbLayers__bg" style="<?php echo esc_attr( GetCSS::layersBgStyle( $a['background'] ?? [] ) ); ?>"></div>
 		<div class="psbLayers__overlay"></div>
 	</div>
 	<div class="psbLayers__inner">

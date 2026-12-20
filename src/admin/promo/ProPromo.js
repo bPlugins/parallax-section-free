@@ -3,6 +3,9 @@ import { __, sprintf } from '@wordpress/i18n';
 import { linksFor } from './links';
 
 // One card per Pro block: a live mini preview (pure CSS in promo.scss) + a one-line hook.
+// All Pro blocks (src/admin/utils/data.js proBlocks); the slides show a few of them.
+const PRO_BLOCK_COUNT = 8;
+
 const slides = [
 	{
 		key: 'tilt',
@@ -85,7 +88,7 @@ const ProPromo = ( { links } ) => {
 				</span>
 				<span className="psbPromo__count">
 					{ /* translators: %d: number of Pro blocks */ }
-					{ sprintf( __( '%d premium blocks', 'parallax-section' ), slides.length ) }
+					{ sprintf( __( '%d premium blocks', 'parallax-section' ), PRO_BLOCK_COUNT ) }
 				</span>
 			</div>
 

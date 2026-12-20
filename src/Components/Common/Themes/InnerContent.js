@@ -7,7 +7,7 @@ const InnerContent = () => {
   return (
     <InnerBlocks template={[
               ['core/heading', {
-                content: 'Parallax Section by bPlugins',
+                content: 'Parallax Section',
                 style: {
                   typography: { fontSize: '40px' },
                   color: { text: '#fff' }
