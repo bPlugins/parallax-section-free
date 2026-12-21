@@ -143,7 +143,7 @@ The JavaScript and CSS in the plugin's `build` folder are compiled. The human-re
 
 Some editor controls and dashboard components come from bpl-tools, our shared open-source library: https://github.com/bPlugins/bpl-tools (this release was built from tag v2.3.1, commit 5e007c556effbd06b347a8d557c5407b3c9d8524).
 
-The usage-data opt-in in `vendor/freemius-lite` is our freemius-lite library. Its two scripts (`build/opt-in-form.js`, `build/admin-notice.js`) are built from the source in https://github.com/bPlugins/freemius-lite (`src/opt-in`, with `npm run build`); our copy only gets this plugin's own names, by `bin/scope-fs-lite.js` in the repository above.
+The usage-data opt-in in `vendor/freemius-lite` is our freemius-lite library (https://github.com/bPlugins/freemius-lite). The source of its two scripts (`build/opt-in-form.js`, `build/admin-notice.js`) is included in `vendor/freemius-lite/src`: it is `src` of that repository at commit 6a782256284d8a059b139d74610b39a2bdef36cd, with one change (the plugin icon and the Freemius logo come from the plugin itself, not from another site). Build it with `npx wp-scripts build src/opt-in/opt-in-form.js src/opt-in/admin-notice.js` (@wordpress/scripts); `bin/scope-fs-lite.js` in our public repository then gives the scripts and PHP this plugin's own names.
 
 Libraries included in the build: React Router 7 (MIT) in the dashboard, and freemius-lite 2.12.0 (bPlugins, GPLv2 or later, like this plugin) in `vendor/freemius-lite`.
 
@@ -187,6 +187,8 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 == Changelog ==
 
 = 2.6.1 - 17 December 2026 =
+* Fixed: the site no longer stops with a fatal error when an older copy of Parallax Section (free or Pro) is still active next to this version
+* Fixed: a section saved with the Leaf theme (Pro) now has a light green background in the free plugin, so its dark text stays readable
 * Removed: the Black Friday deal page, the offer card and the Plugins-page sale link (the sale has ended)
 * Security: section style values are checked before they go into the page (a wrong value is drawn with the default)
 * Security: the [parallax_section] shortcode now shows only Parallax Section blocks
@@ -271,7 +273,7 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 * New free block: Parallax Layers — put any blocks inside and each one moves at its own depth as you scroll, with per-layer speed, direction and fade
 * New: "Smooth motion" option for the Parallax Section block — effects glide toward the scroll position instead of jumping (on by default)
 * New: Parallax Layers can be used in shortcodes on every site via the "Section Block" picker
-* Improved: Leaf effect leaves now turn as you scroll, without jitter
+* Improved: Leaf effect leaves now turn as you scroll, without jitter (Pro)
 * Improved: animated "how to use" guide on the dashboard
 * Fixed: a JavaScript error for site visitors on pages with the Parallax Section block
 
@@ -280,9 +282,9 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 
 = 2.1.0 - 28 September 2026 =
 * New Pro sections: Parallax Tilt Card, Testimonials, CTA, Cube and Skills Cloud — each with multiple style presets and tabbed General / Style settings
-* New: "Mouse scroll" pin mode for Testimonials and Cube — the section sticks while scrolling moves through the cards or turns the cube face by face
-* New: scroll parallax depth for Tilt Card, CTA, Cube and Skills Cloud, plus a floating effect for the Cube
-* New: use any Pro section in a Parallax Section shortcode via the new "Section Block" picker
+* New: "Mouse scroll" pin mode for Testimonials and Cube — the section sticks while scrolling moves through the cards or turns the cube face by face (Pro)
+* New: scroll parallax depth for Tilt Card, CTA, Cube and Skills Cloud, plus a floating effect for the Cube (Pro)
+* New: use any Pro section in a Parallax Section shortcode via the new "Section Block" picker (Pro)
 * New Scroll Zoom effect for the Parallax Section block (Pro)
 * Improved: parallax effects now play while editing in the block editor
 * Improved: section background images cover the section and stay in place on pinned sections

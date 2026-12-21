@@ -193,7 +193,7 @@ patch( 'inc/Base/FS_Lite.php', [
 ] );
 // No opt-in assets on the Plugins screen unless the site opted in; no fatal when there is no screen.
 patch( 'inc/Base/FSActivate.php', [
-	[ /\n([ \t]*)if \(\(?\$hook === 'plugins\.php'[^\n]*\|\| \$is_opt_in_page\) \{/, "\n$1// Plugins screen: only when this site has opted in (the Opt Out link opens the dialog).\n$1$opted_in = $hook === 'plugins.php' && current_user_can('manage_options') && null !== $this->get_is_all_tracking_allowed();\n$1if ($opted_in || $is_opt_in_page) {", 'plugins.php assets' ],
+	[ /\n([ \t]*)if \(\(?\$hook === 'plugins\.php'[^\n]*\|\| \$is_opt_in_page\) \{/, "\n$1// Plugins screen: only when this site has opted in (the Opt Out link opens the dialog).\n$1$opted_in = $hook === 'plugins.php' && current_user_can('manage_options') && (bool) $this->get_data();\n$1if ($opted_in || $is_opt_in_page) {", 'plugins.php assets' ],
 	[ /if \(\$screen->base === 'plugins'\)/, "if ($screen && $screen->base === 'plugins')", 'opt_in_modal screen' ],
 	// $this->fs_version is never declared (PHP 8 "Undefined property" on deactivate/uninstall).
 	[ /'\?sdk_ver=' \. \$this->fs_version \./g, "'?sdk_ver=' . static::FS_VERSION .", 'sdk_ver' ],
@@ -220,6 +220,18 @@ patch( "inc/Base/FSActivate.php", [ [ /(['"])fs_lite_nonce\1/g, "$1" + prefix + 
 	const out = raw.replace( /\r?\n[ \t]*function set_basename\([^)]*\)\s*\{[\s\S]*?\r?\n[ \t]{8}\}/, safe );
 	if ( out !== raw ) { write( "start.php", out ); total++; }
 }
+// Parallax Section (2.6.1 re-check): "answered the opt-in" = a site is stored. A site that never
+// answered has plugin_data with every flag false, so get_is_all_tracking_allowed() is false, not
+// null, and the opt-in assets loaded on the Plugins screen for everyone. Also no PHP 8 warnings
+// when nothing is stored yet (skip with no site, missing keys).
+patch( "inc/Base/FSActivate.php", [
+	[ /if \(\$this->marketing_allowed !== null\) \{/, "if ((bool) $this->get_data()) {", "Opt In/Out link class" ],
+	[ /\$secret_key = \(bool\) \$site->secret_key;\n([ \t]*)\$public_key = \(bool\) \$site->public_key;/, "$site = is_array($site) ? (object) $site : $site;\n$1$secret_key = is_object($site) && !empty($site->secret_key);\n$1$public_key = is_object($site) && !empty($site->public_key);", "skip: site keys" ],
+	[ /\$info\['user_public_key'\], \$info\['user_secret_key'\]\)/, "$info['user_public_key'] ?? '', $info['user_secret_key'] ?? '')", "user keys" ],
+	[ /\$plugin_data = \(object\) \$fs_accounts\['plugin_data'\]\[\$this->config->slug\] \?\? null;/, "$plugin_data = isset($fs_accounts['plugin_data'][$this->config->slug]) ? (object) $fs_accounts['plugin_data'][$this->config->slug] : null;", "plugin_data" ],
+	[ /'id' => \$fs_accounts\['sites'\]\[\$this->config->slug\]->install_id,\n([ \t]*)'public_key' => \$fs_accounts\['sites'\]\[\$this->config->slug\]->public_key,\n([ \t]*)'secret_key' => \$fs_accounts\['sites'\]\[\$this->config->slug\]->secret_key/, "'id' => ((object) $fs_accounts['sites'][$this->config->slug])->install_id ?? '',\n$1'public_key' => ((object) $fs_accounts['sites'][$this->config->slug])->public_key ?? '',\n$2'secret_key' => ((object) $fs_accounts['sites'][$this->config->slug])->secret_key ?? ''", "modal site keys" ],
+	[ /return \$plugin_data->is_user_tracking_allowed &&\n([ \t]*)\$plugin_data->is_site_tracking_allowed &&\n([ \t]*)\$plugin_data->is_events_tracking_allowed &&\n([ \t]*)\$plugin_data->is_extensions_tracking_allowed;/, "return !empty($plugin_data->is_user_tracking_allowed) &&\n$1!empty($plugin_data->is_site_tracking_allowed) &&\n$2!empty($plugin_data->is_events_tracking_allowed) &&\n$3!empty($plugin_data->is_extensions_tracking_allowed);", "tracking flags" ],
+] );
 // Still by hand after an SDK update (see the Section Collection copy): the opt-in start-up
 // script is added with wp_add_inline_script() in enqueue_assets(), not echoed in admin_footer.
 

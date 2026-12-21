@@ -104,8 +104,9 @@ class PSB_FSActivate extends PSB_FS_Lite
 
             if (isset($info['is_skip_activation']) && $info['is_skip_activation'] === 'true') {
                 $site = $this->get_data();
-                $secret_key = (bool) $site->secret_key;
-                $public_key = (bool) $site->public_key;
+                $site = is_array($site) ? (object) $site : $site;
+                $secret_key = is_object($site) && !empty($site->secret_key);
+                $public_key = is_object($site) && !empty($site->public_key);
                 if ($secret_key && $public_key) {
                     if (isset($fs_accounts['plugin_data'][$this->config->slug]['is_anonymous'])) {
                         unset($fs_accounts['plugin_data'][$this->config->slug]['is_anonymous']);
@@ -115,7 +116,7 @@ class PSB_FSActivate extends PSB_FS_Lite
                 }
             } else {
                 if (isset($info['user_id']) && $info['user_id']) {
-                    $user_api = new PSB_Freemius_Lite('user', $info['user_id'], $info['user_public_key'], $info['user_secret_key']);
+                    $user_api = new PSB_Freemius_Lite('user', $info['user_id'], $info['user_public_key'] ?? '', $info['user_secret_key'] ?? '');
                     $site = (object) map_deep(wp_unslash(isset($_POST['site']) ? $_POST['site'] : []), 'sanitize_text_field');
                     $user_data = (array)$user_api->FS_Api('');
                     $fs_accounts = $this->get_fs_accounts($info['user_id'], $user_data, $site);
@@ -267,11 +268,12 @@ class PSB_FSActivate extends PSB_FS_Lite
                 $plugin_data = $fs_accounts['plugin_data'][$this->config->slug];
             }
             if (isset($fs_accounts['sites'][$this->config->slug])) {
+                $stored = (object) $fs_accounts['sites'][$this->config->slug];
                 $site = [
                     'scope' => 'install',
-                    'id' => $fs_accounts['sites'][$this->config->slug]->install_id,
-                    'public_key' => $fs_accounts['sites'][$this->config->slug]->public_key,
-                    'secret_key' => $fs_accounts['sites'][$this->config->slug]->secret_key
+                    'id' => $stored->install_id ?? '',
+                    'public_key' => $stored->public_key ?? '',
+                    'secret_key' => $stored->secret_key ?? ''
                 ];
             }
         }
@@ -340,7 +342,9 @@ class PSB_FSActivate extends PSB_FS_Lite
                 {
                     $classes = "optInBtn ";
                     $this->marketing_allowed = $this->get_is_all_tracking_allowed();
-                    if ($this->marketing_allowed !== null) {
+                    // The dialog (bound to .optInBtn.<slug>) is only for sites that have answered the
+                    // opt-in (a site is stored); others get a plain link to the opt-in screen.
+                    if ((bool) $this->get_data()) {
                         $classes .= $this->config->slug;
                     }
 
@@ -389,7 +393,7 @@ class PSB_FSActivate extends PSB_FS_Lite
                     // plain link to the opt-in screen and the Plugins screen loads nothing. Only for users who can
                     // answer it (the AJAX needs manage_options).
                     $is_opt_in_page = $hook === "admin_page_" . dirname($this->base_name) . '-opt-in';
-                    $opted_in       = $hook === 'plugins.php' && current_user_can('manage_options') && null !== $this->get_is_all_tracking_allowed();
+                    $opted_in       = $hook === 'plugins.php' && current_user_can('manage_options') && (bool) $this->get_data();
                     if ($opted_in || $is_opt_in_page) {
                         $this->opt_in_assets_loaded = true;
                         wp_enqueue_script("psb-bsdk-opt-in", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/opt-in-form.js', ['react', 'react-dom', 'wp-util'], $this->version, true);
@@ -423,7 +427,7 @@ class PSB_FSActivate extends PSB_FS_Lite
                 function get_is_all_tracking_allowed()
                 {
                     $fs_accounts = $this->get_fs_accounts();
-                    $plugin_data = (object) $fs_accounts['plugin_data'][$this->config->slug] ?? null;
+                    $plugin_data = isset($fs_accounts['plugin_data'][$this->config->slug]) ? (object) $fs_accounts['plugin_data'][$this->config->slug] : null;
 
                     if (
                         !$plugin_data ||
@@ -433,9 +437,9 @@ class PSB_FSActivate extends PSB_FS_Lite
                         return null;
                     }
 
-                    return $plugin_data->is_user_tracking_allowed &&
-                        $plugin_data->is_site_tracking_allowed &&
-                        $plugin_data->is_events_tracking_allowed &&
-                        $plugin_data->is_extensions_tracking_allowed;
+                    return !empty($plugin_data->is_user_tracking_allowed) &&
+                        !empty($plugin_data->is_site_tracking_allowed) &&
+                        !empty($plugin_data->is_events_tracking_allowed) &&
+                        !empty($plugin_data->is_extensions_tracking_allowed);
                 }
             }

@@ -22,6 +22,16 @@ $speed         = $attributes['speed'] ?? '';
 
 // Styles
 $bgCSS = GetCSS::getBackgroundCSS( $attributes['background'] ?? [] );
+// A block saved with the Leaf theme (Pro) has dark text made for Leaf's light
+// background; its own background setting was not used by Leaf. Draw it with
+// the Leaf colours so the text stays readable.
+if ( 'theme4' === ( $attributes['selectedTheme'] ?? '' ) ) {
+	$t4    = $attributes['styles']['t4Styles']['backgroundColors'] ?? [];
+	$t4    = is_array( $t4 ) ? $t4 : [];
+	$upper = GetCSS::color( $t4['upper'] ?? '', '#f0fdf4' );
+	$lower = GetCSS::color( $t4['lower'] ?? '', '#dcfce7' );
+	$bgCSS = "background: linear-gradient(to bottom, $upper, $lower);";
+}
 $paddingCSS = GetCSS::getSpaceCSS( $attributes['padding'] ?? [] );
 
 $mainSl = "#$id";
