@@ -5,5 +5,5 @@ if (! defined('ABSPATH')) {
 
 // Configuration should be loaded first.
 require_once dirname(__FILE__) . '/config.php';
-require_once FS_LITE_DIR . '/inc/Base/FS_Lite.php';
-require_once FS_LITE_DIR . 'inc/Base/FSActivate.php';
+require_once PSB_FS_LITE_DIR . '/inc/Base/FS_Lite.php';
+require_once PSB_FS_LITE_DIR . 'inc/Base/FSActivate.php';

@@ -1,6 +1,7 @@
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const ESLintPlugin = require('eslint-webpack-plugin');
 const path = require('path');
+const webpack = require('webpack');
 
 const plugins = defaultConfig.plugins.filter(p => {
 	if (Object.values(p).length === 2 && Object.values(p)?.[1]['filename'] && Object.values(p)?.[1]['filename'] === '[name]-rtl.css') {
@@ -26,7 +27,7 @@ const REMOTE_IMPORT = /@import\s+(url\()?\s*['"]?(https?:)?\/\//i;
 // dashboard page; drop exactly those selectors.
 const HIDE_NOTICES = new Set(['.notice', '.fs-notice', '.fs-has-title', '.fs_notice_board', 'div.fs-notice.promotion', 'div.fs-notice.success', 'div.fs-notice.updated']);
 const HIDE_NOTICES_TEST = /\.fs_notice_board|(^|[,}])\s*\.notice\s*[,{]/;
-const PRO_LOCK_SELECTOR = /\.(labelPro|labelProActive|bplProIdentifier|bPlProBadge)\b|\.bPlNotice\.premium\b/;
+const PRO_LOCK_SELECTOR = /\.(labelPro|labelProActive|bplProIdentifier|bPlProBadge)\b|\.bPlNotice\.premium\b|\.planBadge\.isPro\b/;
 class StripProLockSelectors {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
@@ -101,7 +102,20 @@ module.exports = {
     "blocks/parallax-layers/index": "./src/blocks/parallax-layers/index.js",
     "blocks/parallax-layers/view": "./src/blocks/parallax-layers/view.js",
   },
-  plugins: [...plugins, new ESLintPlugin(), new StripProLockSelectors(), new GuardAssetPhp()],
+  plugins: [
+    ...plugins,
+    new ESLintPlugin(),
+    new StripProLockSelectors(),
+    new GuardAssetPhp(),
+    // bpl-tools is never edited: its Blocks page toggle (Admin/Blocks/Block.js) is
+    // swapped for our copy in src/admin/bpl/Block.js, whose switch label does not
+    // point at a Pro upgrade modal (wordpress.org: no lock UI in the free plugin).
+    new webpack.NormalModuleReplacementPlugin( /^\.\/Block(\.js)?$/, ( res ) => {
+      if ( /bpl-tools[\\/]Admin[\\/]Blocks$/.test( res.context ) ) {
+        res.request = path.resolve( __dirname, 'src/admin/bpl/Block.js' );
+      }
+    } ),
+  ],
   // Files imported from ../bpl-tools resolve their packages from this plugin's
   // node_modules first, so `npm ci` here is all a rebuild needs (bpl-tools only
   // has to be checked out next to this folder; see readme.txt "Source code").

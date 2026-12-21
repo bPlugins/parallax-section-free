@@ -2,10 +2,10 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 $this_sdk_version = '2.12.0';
 
-if (!class_exists('BPluginsFSLite')) {
+if (!class_exists('PSB_BPluginsFSLite')) {
     require_once(dirname(__FILE__) . '/require.php');
 
-    class BPluginsFSLite
+    class PSB_BPluginsFSLite
     {
 
         protected $file = null;
@@ -21,7 +21,7 @@ if (!class_exists('BPluginsFSLite')) {
             $this->prefix = $this->config->prefix ?? $this->config->slug;
 
             if (\is_admin()) {
-                new FSActivate($this->config, $this->__FILE__);
+                new PSB_FSActivate($this->config, $this->__FILE__);
             }
         }
 
@@ -40,6 +40,24 @@ if (!class_exists('BPluginsFSLite')) {
             deactivate_plugins(plugin_basename($this->__FILE__));
         }
 
+        /**
+         * Parallax Section Pro calls ps_fs()->set_basename( true, __FILE__ ) when this free
+         * plugin was loaded first and its ps_fs() is the one in use. Pro is the full plugin,
+         * so this free plugin steps aside: it deactivates ITSELF (its own folder/file) and
+         * Pro runs from the next page load. It never deactivates any other plugin
+         * (wordpress.org: older copies also deactivated Pro, by a hard-coded path).
+         */
+        public function set_basename($is_premium = false, $__FILE__ = '')
+        {
+            if (!$is_premium) {
+                return;
+            }
+            if (!function_exists('deactivate_plugins')) {
+                require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            }
+            deactivate_plugins(plugin_basename($this->__FILE__), true);
+        }
+
         function can_use_premium_code()
         {
             return $this->is_premium();
@@ -55,22 +73,12 @@ if (!class_exists('BPluginsFSLite')) {
             return $this->is_premium();
         }
 
-        function set_basename($is_premium, $__FILE__)
-        {
-            $basename = basename($__FILE__);
-            if (is_plugin_active($this->config->slug . '/' . $basename)) {
-                deactivate_plugins($this->config->slug . '/' . $basename);
-            }
-            if (is_plugin_active($this->config->slug . '-pro/' . $basename)) {
-                deactivate_plugins($this->config->slug . '-pro/' . $basename);
-            }
-        }
     }
 }
 
 
-if (!function_exists('fs_lite_dynamic_init')) {
-    function fs_lite_dynamic_init($module)
+if (!function_exists('psb_fs_lite_dynamic_init')) {
+    function psb_fs_lite_dynamic_init($module)
     {
         try {
             if (function_exists('fs_dynamic_init')) {
@@ -89,10 +97,11 @@ if (!function_exists('fs_lite_dynamic_init')) {
                 }
             }
 
-            $fs = new BPluginsFSLite($module);
+            $fs = new PSB_BPluginsFSLite($module);
             return $fs;
         } catch (\Throwable $th) {
-            throw $th->getMessage();
+            // Re-throw the error itself (throwing its message string is a fatal error on PHP 7+).
+            throw $th;
         }
     }
 }

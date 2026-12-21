@@ -8,7 +8,7 @@ if ( ! function_exists( 'ps_fs' ) ) {
       if ( ! isset( $ps_fs ) ) {
           require_once PSB_DIR_PATH . '/vendor/freemius-lite/start.php';
 
-          $ps_fs = fs_lite_dynamic_init( array(
+          $ps_fs = psb_fs_lite_dynamic_init( array(
               'id'                  => '19833',
               'slug'                => 'parallax-section',
               '__FILE__'            =>  PSB_DIR_PATH .'plugin.php',

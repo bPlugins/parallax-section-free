@@ -1,0 +1,157 @@
+{
+	"id": "19833",
+	"slug": "parallax-section",
+	"title": "Parallax Section",
+	"plans": [
+		{
+			"id": "32906",
+			"name": "free",
+			"title": "Free",
+			"description": null,
+			"features": [
+				{
+					"title": "Parallax Section block, a scrolling image background",
+					"description": null
+				},
+				{
+					"title": "Parallax Layers block, every block inside moves at its own depth",
+					"description": null
+				},
+				{
+					"title": "Image, gradient and solid backgrounds with overlay colour",
+					"description": null
+				},
+				{
+					"title": "Speed control and Smooth motion",
+					"description": null
+				},
+				{
+					"title": "Put any blocks inside: headings, buttons, images, forms",
+					"description": null
+				},
+				{
+					"title": "Mobile motion options and reduced-motion support",
+					"description": null
+				},
+				{
+					"title": "Shortcode to reuse any section anywhere",
+					"description": null
+				},
+				{
+					"title": "Turn blocks on or off from the dashboard",
+					"description": null
+				},
+				{
+					"title": "Lightweight and performance optimized",
+					"description": null
+				},
+				{
+					"title": "Fully mobile responsive",
+					"description": null
+				}
+			]
+		},
+		{
+			"id": "32907",
+			"name": "pro",
+			"title": "Pro",
+			"description": null,
+			"pricing": [
+				{
+					"licenses": 1,
+					"lifetime": 29.99
+				},
+				{
+					"licenses": 3,
+					"lifetime": 59.99
+				},
+				{
+					"licenses": null,
+					"lifetime": 199.99
+				}
+			],
+			"features": [
+				{
+					"title": "Parallax Section block, a scrolling image background",
+					"description": null
+				},
+				{
+					"title": "Parallax Layers block, every block inside moves at its own depth",
+					"description": null
+				},
+				{
+					"title": "Image, gradient and solid backgrounds with overlay colour",
+					"description": null
+				},
+				{
+					"title": "Speed control and Smooth motion",
+					"description": null
+				},
+				{
+					"title": "Put any blocks inside: headings, buttons, images, forms",
+					"description": null
+				},
+				{
+					"title": "Mobile motion options and reduced-motion support",
+					"description": null
+				},
+				{
+					"title": "Shortcode to reuse any section anywhere",
+					"description": null
+				},
+				{
+					"title": "Turn blocks on or off from the dashboard",
+					"description": null
+				},
+				{
+					"title": "Lightweight and performance optimized",
+					"description": null
+				},
+				{
+					"title": "Fully mobile responsive",
+					"description": null
+				},
+				{
+					"title": "5 Pro Parallax Section effects: Blur, Sticky, Particle, Leaf and Scroll Zoom",
+					"description": null
+				},
+				{
+					"title": "Cinematic Reveal block, image or video grows to full screen",
+					"description": null
+				},
+				{
+					"title": "Horizontal Scroll Parallax block, pinned sideways cards",
+					"description": null
+				},
+				{
+					"title": "Parallax Cube block, a 3D cube that turns to swap content",
+					"description": null
+				},
+				{
+					"title": "Parallax Testimonials block, 3D coverflow carousel (4 styles)",
+					"description": null
+				},
+				{
+					"title": "Parallax Tilt Card block, pointer-tilt cards with glare",
+					"description": null
+				},
+				{
+					"title": "Parallax CTA block, magnetic button with aurora (4 styles)",
+					"description": null
+				},
+				{
+					"title": "Parallax Skills Cloud block, physics skill bubbles (5 styles)",
+					"description": null
+				},
+				{
+					"title": "Mouse-scroll pinned sections",
+					"description": null
+				},
+				{
+					"title": "One-click style presets for every Pro block",
+					"description": null
+				}
+			]
+		}
+	]
+}

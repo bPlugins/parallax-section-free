@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { linksFor } from '../promo/links';
 import { videoScrubIcon, cinematicRevealIcon, horizontalScrollIcon, tiltCardIcon, parallaxTestimonialsIcon, parallaxCtaIcon, parallaxCubeIcon, parallaxSkillsIcon } from '../../utils/icons';
 
@@ -26,8 +27,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 const ProAds = () => <div className='psbProAds bPlDashboardCard'>
 	<div className='psbProAds__head'>
 		<span className='psbProAds__badge'>PRO</span>
-		<h3>More in Parallax Section Pro</h3>
-		<p>Parallax Section Pro is a separate plugin with 8 more parallax sections and extra themes, ready to drop into any page.</p>
+		<h3>{__( 'More in Parallax Section Pro', 'parallax-section' )}</h3>
+		<p>{__( 'Parallax Section Pro is a separate plugin with 8 more parallax sections and extra themes, ready to drop into any page.', 'parallax-section' )}</p>
 	</div>
 
 	<ul className='psbProAds__blocks'>
@@ -43,12 +44,12 @@ const ProAds = () => <div className='psbProAds bPlDashboardCard'>
 	</ul>
 
 	<div className='psbProAds__effects'>
-		<span className='psbProAds__label'>Plus Pro themes:</span>
+		<span className='psbProAds__label'>{__( 'Plus Pro themes:', 'parallax-section' )}</span>
 		{proThemes.map((e) => <span key={e} className='psbProAds__chip'>{e}</span>)}
 	</div>
 
 	<div className='psbProAds__actions'>
-		<a href='#/pricing' className='psbProAds__btn is-primary'>View Pricing Plan</a>
+		<a href='#/pricing' className='psbProAds__btn is-primary'>{__( 'View Pricing Plan', 'parallax-section' )}</a>
 	</div>
 </div>;
 
