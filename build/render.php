@@ -57,22 +57,32 @@ $styles = "
   }
 ";
 
+// wordpress.org ("Use wp_enqueue commands"): the CSS is attached to the block's own
+// front-end style (block.json "style"), not printed in its own style tag. If that style was
+// already printed (a classic theme prints block styles in <head>), a style handle with no
+// file carries it instead; WordPress prints it in the footer. The values are cleaned
+// above; stripping tags keeps a closing style tag out (as core does for Additional CSS).
+$psb_style = generate_block_asset_handle( 'psb/parallax', 'style' );
+if ( ! wp_style_is( $psb_style, 'registered' ) || wp_style_is( $psb_style, 'done' ) ) {
+	$psb_style = 'psb-parallax-inline';
+	if ( ! wp_style_is( $psb_style, 'registered' ) ) {
+		wp_register_style( $psb_style, false, [], PSB_VERSION );
+	}
+}
+wp_enqueue_style( $psb_style );
+wp_add_inline_style( $psb_style, wp_strip_all_tags( $styles ) );
+
+// First paint, before any stylesheet or view.js: keep the tall background layer inside
+// the section (inline style attribute; the same values as the rules above).
+$wrapper = get_block_wrapper_attributes( [ 'style' => "min-height: $minHeight; $clipCSS" ] );
+
 ?>
 <div
 	<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() is properly escaped ?>
-	<?php echo get_block_wrapper_attributes(); ?>
+	<?php echo $wrapper; ?>
 	id='<?php echo esc_attr( $id ); ?>'
 	data-attributes='<?php echo( esc_attr( wp_json_encode( $attributes) ) ); ?>'
 >
-  <style>
-    <?php
-    // CSS, not HTML: esc_html() would turn the quotes and & in url("…") into
-    // entities and break the image. The values are cleaned above; stripping
-    // tags as well keeps </style> out (the same as core's Additional CSS).
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-    echo wp_strip_all_tags( $styles );
-    ?>
-  </style>
 
   <div class='psbParallaxImg' data-speed='<?php echo esc_attr( $speed ) ?>'></div>
 

@@ -186,11 +186,12 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 
 == Changelog ==
 
-= 2.6.1 - 17 December 2026 =
+= 2.6.1 - 22 December 2026 =
 * Fixed: the site no longer stops with a fatal error when an older copy of Parallax Section (free or Pro) is still active next to this version
 * Fixed: a section saved with the Leaf theme (Pro) now has a light green background in the free plugin, so its dark text stays readable
 * Removed: the Black Friday deal page, the offer card and the Plugins-page sale link (the sale has ended)
 * Security: section style values are checked before they go into the page (a wrong value is drawn with the default)
+* Improved: each section's styles are added through WordPress' own stylesheet loading instead of a style tag inside the section; sections look the same
 * Security: the [parallax_section] shortcode now shows only Parallax Section blocks
 * Improved: the Pricing and Feature Comparison pages use data included in the plugin; the dashboard contacts no server
 * Improved: the usage-data opt-in loads its files only where needed and never deactivates another plugin
