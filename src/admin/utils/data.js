@@ -1,4 +1,3 @@
-import { __, sprintf } from '@wordpress/i18n';
 
 import { linksFor, promoLinks } from '../promo/links';
 import { gutenbergIcon, customizeIcon, shortcodeIcon, parallaxIcon, tiltCardIcon, parallaxTestimonialsIcon, parallaxCtaIcon, parallaxCubeIcon, parallaxSkillsIcon, parallaxLayersIcon, horizontalScrollIcon, cinematicRevealIcon, videoScrubIcon } from '../../utils/icons';
@@ -107,7 +106,7 @@ export const dashboardInfo = (info) => {
           steps: [
             { num: 1, title: "Open the Block Editor", body: "Edit any post or page where you want to add a parallax section." },
             { num: 2, title: "Insert the Parallax Section", body: "Click <strong>+</strong> (Add block), search for <code>Parallax Section</code>, and insert it." },
-            { num: 3, title: "Set Background & Scroll", body: "Add a background image or video and tune the scroll speed from the sidebar — every change previews live." },
+            { num: 3, title: "Set Background & Scroll", body: "Add a background image, gradient or colour and tune the scroll speed from the sidebar — every change previews live." },
           ],
         },
         {
@@ -126,7 +125,7 @@ export const dashboardInfo = (info) => {
           label: "Effects & Styling",
           icon: customizeIcon,
           steps: [
-            { num: 1, title: "Set the Background", body: "Pick an image, video, gradient or colour for the section background in the Style tab." },
+            { num: 1, title: "Set the Background", body: "Pick an image, gradient or colour for the section background in the Style tab." },
             { num: 2, title: "Tune the Motion", body: "Set the scroll speed and turn smooth motion on or off, then adjust height, padding and content alignment." },
             { num: 3, title: "Make It Responsive", body: "Adjust desktop, tablet, and mobile behavior so the effect looks great on every screen." },
           ],
@@ -138,7 +137,6 @@ export const dashboardInfo = (info) => {
       logo: `${pluginUrl}public/images/icon-128x128.png`,
       // Animated illustration: add the block in Gutenberg, or paste the shortcode anywhere.
       thumbnail: `${pluginUrl}public/images/how-to-use.svg`,
-      proThumbnail: `${pluginUrl}public/images/pro-thumbnail.png`,
       // video: "https://www.youtube.com/watch?v=milYZrqLJsE",
       // isYoutube: false,
     },
@@ -156,6 +154,35 @@ export const dashboardInfo = (info) => {
     changelogsLimit: 5,
     changelogsReadMoreLabel: "View Full Changelog",
     changelogs: [
+      {
+        version: "2.6.1",
+        type: "update",
+        list: [
+          "Fixed: the site no longer stops with a fatal error when an older copy of Parallax Section (free or Pro) is still active next to this version",
+          "Fixed: a section saved with the Leaf theme (Pro) now has a light green background in the free plugin, so its dark text stays readable",
+          "Removed: the Black Friday deal page, the offer card and the Plugins-page sale link (the sale has ended)",
+          "Security: section style values are checked before they go into the page (a wrong value is drawn with the default)",
+          "Improved: each section's styles are added through WordPress' own stylesheet loading instead of a style tag inside the section; sections look the same",
+          "Security: the [parallax_section] shortcode now shows only Parallax Section blocks",
+          "Improved: the Pricing and Feature Comparison pages use data included in the plugin; the dashboard contacts no server",
+          "Improved: the usage-data opt-in loads its files only where needed and never deactivates another plugin",
+          "Fixed: the dashboard \"Start Now\" button now works on sites installed in a sub-folder",
+          "Fixed: a PHP 8.2 notice from the usage-data opt-in",
+          "Removed: unused files and old translation files (translations come from translate.wordpress.org)",
+          "Changed: a new default background photo (a misty mountain view, public domain); sections that use your own image are not affected",
+        ],
+      },
+      {
+        version: "2.6.0",
+        type: "update",
+        list: [
+          "Parallax Section Pro is now a separate plugin; this free plugin holds only the free blocks. Saved content keeps working, and with Pro active everything works as before",
+          "A section saved with a Pro theme now shows as a normal parallax section on free sites",
+          "The default background image now ships with the plugin (no image is loaded from another site)",
+          "Security: block settings are cleaned before they go into the page's CSS",
+          "Fix: background images whose file name has spaces or brackets now show",
+        ],
+      },
       {
         version: "2.5.1",
         type: "new",
@@ -179,29 +206,29 @@ export const dashboardInfo = (info) => {
         version: "2.4.1",
         type: "update",
         list: [
-          "Fixed: the Particle and Leaf effects now keep their text in view on long pages and when a page has more than one Particle section",
-          "Fixed: Parallax Cube autoplay no longer stops whenever the mouse is anywhere over the section; it pauses only while you point at the cube or its controls",
-          "Fixed: in the Parallax Testimonials Coverflow Deck style, the front card now shows the card background you choose instead of always turning dark navy",
+          "Fixed: the Particle and Leaf effects now keep their text in view on long pages and when a page has more than one Particle section (Pro)",
+          "Fixed: Parallax Cube autoplay no longer stops whenever the mouse is anywhere over the section; it pauses only while you point at the cube or its controls (Pro)",
+          "Fixed: in the Parallax Testimonials Coverflow Deck style, the front card now shows the card background you choose instead of always turning dark navy (Pro)",
           "Fixed: Parallax Section no longer removes icons and other SVG graphics (social icons, icon blocks) from the content inside it",
           "Fixed: Parallax Section effects now match the editor — the same height and the same spacing between blocks on the live page; the vertical alignment buttons now work for every effect",
           "Fixed: a Parallax Section speed of 0 now keeps the background still, as the setting says",
-          "Fixed: the Particle and Leaf effects now respect the visitor's \"reduce motion\" setting, and the Particle effect pauses while it is off screen",
-          "Fixed: long text in the Leaf effect is no longer cut off on phones",
+          "Fixed: the Particle and Leaf effects now respect the visitor's \"reduce motion\" setting, and the Particle effect pauses while it is off screen (Pro)",
+          "Fixed: long text in the Leaf effect is no longer cut off on phones (Pro)",
           "Fixed: the Default effect's background no longer spills out of the section while the page loads",
           "Fixed: Parallax Section effects now start even when a caching plugin delays the page's scripts",
-          "Fixed: the Blur effect now lines up correctly when content above it loads late",
-          "Improved: the Particle cube position settings are now called \"Distance from top\" and \"Distance from right\", and the phone values apply on all phone sizes",
+          "Fixed: the Blur effect now lines up correctly when content above it loads late (Pro)",
+          "Improved: the Particle cube position settings are now called \"Distance from top\" and \"Distance from right\", and the phone values apply on all phone sizes (Pro)",
           "Fixed: Parallax Layers now spaces its layers on the live page exactly as in the editor — by the \"Gap between layers\" setting, without extra theme margins",
-          "Fixed: Parallax Cube's Mouse scroll pin now stays pinned on themes that hide page overflow",
-          "Fixed: in the editor, the Parallax Cube face you are previewing no longer loses its place when you add or remove that face's image",
-          "Fixed: Parallax Testimonials' Mouse scroll pin now stays pinned on themes that hide page overflow",
-          "Fixed: Parallax Testimonials autoplay now pauses only while you point at a card or the controls, not anywhere across the section's content area",
-          "Fixed: in the Parallax Tilt Card Split Media style on phones, the scrolling card image no longer shows its edge",
-          "Fixed: in the editor, changing a Parallax Tilt Card's alignment no longer makes its scrolling images show their edges",
-          "Fixed: in the editor, changing a Parallax CTA's section padding now also limits how far its content floats, so the band never drifts past the section edge",
-          "Fixed: in the Parallax Skills Cloud Magnetic Tag Wall style, tags pulled toward the pointer no longer slide on top of each other",
-          "Fixed: in the editor, changing Horizontal Scroll Parallax's direction, mobile mode, background text style or card height no longer switches off the Focus / 3D Tilt card preview",
-          "Fixed: better compatibility with themes and other plugins — the Parallax Section styles no longer use a shared \"fadeIn\" animation name or change every dashicon on the page, and the Particle / Leaf effects no longer repeat the same HTML id when a page has more than one",
+          "Fixed: Parallax Cube's Mouse scroll pin now stays pinned on themes that hide page overflow (Pro)",
+          "Fixed: in the editor, the Parallax Cube face you are previewing no longer loses its place when you add or remove that face's image (Pro)",
+          "Fixed: Parallax Testimonials' Mouse scroll pin now stays pinned on themes that hide page overflow (Pro)",
+          "Fixed: Parallax Testimonials autoplay now pauses only while you point at a card or the controls, not anywhere across the section's content area (Pro)",
+          "Fixed: in the Parallax Tilt Card Split Media style on phones, the scrolling card image no longer shows its edge (Pro)",
+          "Fixed: in the editor, changing a Parallax Tilt Card's alignment no longer makes its scrolling images show their edges (Pro)",
+          "Fixed: in the editor, changing a Parallax CTA's section padding now also limits how far its content floats, so the band never drifts past the section edge (Pro)",
+          "Fixed: in the Parallax Skills Cloud Magnetic Tag Wall style, tags pulled toward the pointer no longer slide on top of each other (Pro)",
+          "Fixed: in the editor, changing Horizontal Scroll Parallax's direction, mobile mode, background text style or card height no longer switches off the Focus / 3D Tilt card preview (Pro)",
+          "Fixed: better compatibility with themes and other plugins — the Parallax Section styles no longer use a shared \"fadeIn\" animation name or change every dashicon on the page, and the Particle / Leaf effects no longer repeat the same HTML id when a page has more than one (Pro)",
         ],
       },
       {
@@ -237,7 +264,7 @@ export const dashboardInfo = (info) => {
           "New free block: Parallax Layers — put any blocks inside and each one moves at its own depth as you scroll, with per-layer speed, direction and fade",
           "New: \"Smooth motion\" option for the Parallax Section block — effects glide toward the scroll position instead of jumping (on by default)",
           "New: Parallax Layers can be used in shortcodes on every site via the \"Section Block\" picker",
-          "Improved: Leaf effect leaves now turn as you scroll, without jitter",
+          "Improved: Leaf effect leaves now turn as you scroll, without jitter (Pro)",
           "Improved: animated \"how to use\" guide on the dashboard",
           "Fixed: a JavaScript error for site visitors on pages with the Parallax Section block",
         ],
@@ -254,9 +281,9 @@ export const dashboardInfo = (info) => {
         type: "update",
         list: [
           "New Pro sections: Parallax Tilt Card, Testimonials, CTA, Cube and Skills Cloud — each with multiple style presets and tabbed General / Style settings",
-          "New: \"Mouse scroll\" pin mode for Testimonials and Cube — the section sticks while scrolling moves through the cards or turns the cube face by face",
-          "New: scroll parallax depth for Tilt Card, CTA, Cube and Skills Cloud, plus a floating effect for the Cube",
-          "New: use any Pro section in a Parallax Section shortcode via the new \"Section Block\" picker",
+          "New: \"Mouse scroll\" pin mode for Testimonials and Cube — the section sticks while scrolling moves through the cards or turns the cube face by face (Pro)",
+          "New: scroll parallax depth for Tilt Card, CTA, Cube and Skills Cloud, plus a floating effect for the Cube (Pro)",
+          "New: use any Pro section in a Parallax Section shortcode via the new \"Section Block\" picker (Pro)",
           "New Scroll Zoom effect for the Parallax Section block (Pro)",
           "Improved: parallax effects now play while editing in the block editor",
           "Improved: section background images cover the section and stay in place on pinned sections",
@@ -289,7 +316,7 @@ export const dashboardInfo = (info) => {
       {
         version: "2.0.0",
         type: "update",
-        list: [" 5 New Theme Added"],
+        list: ["5 new themes (now in Parallax Section Pro)"],
       },
       {
         version: "1.0.9",
@@ -317,7 +344,8 @@ export const dashboardInfo = (info) => {
     ],
     startButton: {
       label: "Start Now",
-      url: `${location.origin}/wp-admin/post-new.php?post_type=page&title=Parallax Section Block&content=<!-- wp:psb/parallax /-->&nonce=${nonce}`,
+      // Built from admin_url() (passed in from PHP), so it also works on sub-folder installs and multisite.
+      url: `${adminUrl}post-new.php?post_type=page&title=${encodeURIComponent('Parallax Section Block')}&content=${encodeURIComponent('<!-- wp:psb/parallax /-->')}&nonce=${encodeURIComponent(nonce)}`,
     },
   };
 }
@@ -334,8 +362,7 @@ export const demoInfo = {
 	],
 };
 
-export const pricingInfo = ( { pluginUrl = '' } = {} ) => ( {
-  logo: `${pluginUrl}public/images/icon-128x128.png`, // Optional, bundled
+export const pricingInfo = () => ( {
   pluginId: 19833,
   planId: 32907,
   licenses: [1, 3, null],
@@ -346,53 +373,3 @@ export const pricingInfo = ( { pluginUrl = '' } = {} ) => ( {
     selected: 3, // choose from licenses item
   },
 } );
-// Sale page (the "Black Friday" submenu, bpl-tools DealPage). Dates, discount and coupon come from PHP (PSB\Admin\Deal).
-export const dealPageInfo = (info) => {
-	const { version, endTime = 0, discount = 0, upTo = 0, coupon = '', dashboardUrl = '' } = info;
-	const { media, freemius } = dashboardInfo(info);
-	const utm = 'utm_source=admin&utm_medium=deal-page&utm_campaign=bfcm2026';
-
-	const endDate = new Date(endTime).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
-	return {
-		name: 'Parallax Section',
-		version,
-		media: { logo: media.logo },
-		freemius,
-		deal: {
-			endTime,
-			discount,
-			upTo,
-			coupon,
-			label: __('Black Friday · Cyber Monday', 'parallax-section'),
-			licenses: [1, 3, null],
-			featured: 'unlimited',
-			// Parallax Section Pro is sold as lifetime licences only
-			cycles: ['lifetime'],
-			hero: {
-				description: __('Get Parallax Section Pro, a separate plugin, at our lowest price of the year. It adds the Blur, Sticky, Particle, Leaf and Scroll Zoom themes and the Pro blocks: Cinematic Reveal, Horizontal Scroll, 3D Cube and more.', 'parallax-section')
-			},
-			spotlight: {
-				licenses: 1,
-				cycle: 'lifetime',
-				items: [
-					{ title: __('5 Pro Parallax Effects', 'parallax-section'), description: __('Blur, Sticky, Particle, Leaf and Scroll Zoom', 'parallax-section') },
-					{ title: __('Cinematic Reveal', 'parallax-section'), description: __('An image or video that grows to full screen on scroll', 'parallax-section') },
-					{ title: __('Horizontal Scroll Parallax', 'parallax-section'), description: __('Pinned cards that move sideways as you scroll', 'parallax-section') },
-					{ title: __('Parallax Cube & Tilt Cards', 'parallax-section'), description: __('A turning 3D cube and pointer-tilt cards with glare', 'parallax-section') },
-					{ title: __('Parallax Testimonials & CTA', 'parallax-section'), description: __('A 3D coverflow carousel and a magnetic call to action', 'parallax-section') },
-					{ title: __('One-Click Style Presets', 'parallax-section'), description: __('Ready-made styles for every Pro block', 'parallax-section') }
-				]
-			},
-			secondaryBtn: { label: __('View Live Demos', 'parallax-section'), link: allDemosUrl },
-			pricingUrl: `https://bplugins.com/products/${slug}/pricing/?${utm}`,
-			supportUrl: 'https://bplugins.com/support/',
-			dashboardUrl,
-			terms: sprintf(
-				/* translators: %s: Last day of the sale. */
-				__('Sale ends %s. Prices are in USD.', 'parallax-section'),
-				endDate
-			)
-		}
-	};
-};

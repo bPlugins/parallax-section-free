@@ -12,15 +12,26 @@ if ( isset( $attributes['background']['image']['url'] ) ) {
 	$attributes['background']['image']['url'] = GetCSS::bgUrl( $attributes['background']['image']['url'] );
 }
 
-// Every value that goes into the CSS below is cleaned by GetCSS (no ; { } < > "),
-// so a setting cannot end its declaration or the <style> element.
-$minHeight     = GetCSS::val( $attributes['minHeight'] ?? '' );
-$verticalAlign = GetCSS::val( $attributes['verticalAlign'] ?? '' );
-$textAlign     = GetCSS::val( $attributes['textAlign'] ?? '' );
+// Every value that goes into the CSS below is cleaned and type-checked by GetCSS
+// (a length, a colour, a keyword…). A value of the wrong type is drawn with the
+// block.json default; the saved block is not changed.
+$minHeight     = GetCSS::length( $attributes['minHeight'] ?? '', '700px' );
+$verticalAlign = GetCSS::keyword( $attributes['verticalAlign'] ?? '', GetCSS::JUSTIFY, 'center' );
+$textAlign     = GetCSS::keyword( $attributes['textAlign'] ?? '', GetCSS::TEXT_ALIGN, 'center' );
 $speed         = $attributes['speed'] ?? '';
 
 // Styles
 $bgCSS = GetCSS::getBackgroundCSS( $attributes['background'] ?? [] );
+// A block saved with the Leaf theme (Pro) has dark text made for Leaf's light
+// background; its own background setting was not used by Leaf. Draw it with
+// the Leaf colours so the text stays readable.
+if ( 'theme4' === ( $attributes['selectedTheme'] ?? '' ) ) {
+	$t4    = $attributes['styles']['t4Styles']['backgroundColors'] ?? [];
+	$t4    = is_array( $t4 ) ? $t4 : [];
+	$upper = GetCSS::color( $t4['upper'] ?? '', '#f0fdf4' );
+	$lower = GetCSS::color( $t4['lower'] ?? '', '#dcfce7' );
+	$bgCSS = "background: linear-gradient(to bottom, $upper, $lower);";
+}
 $paddingCSS = GetCSS::getSpaceCSS( $attributes['padding'] ?? [] );
 
 $mainSl = "#$id";
@@ -46,22 +57,32 @@ $styles = "
   }
 ";
 
+// wordpress.org ("Use wp_enqueue commands"): the CSS is attached to the block's own
+// front-end style (block.json "style"), not printed in its own style tag. If that style was
+// already printed (a classic theme prints block styles in <head>), a style handle with no
+// file carries it instead; WordPress prints it in the footer. The values are cleaned
+// above; stripping tags keeps a closing style tag out (as core does for Additional CSS).
+$psb_style = generate_block_asset_handle( 'psb/parallax', 'style' );
+if ( ! wp_style_is( $psb_style, 'registered' ) || wp_style_is( $psb_style, 'done' ) ) {
+	$psb_style = 'psb-parallax-inline';
+	if ( ! wp_style_is( $psb_style, 'registered' ) ) {
+		wp_register_style( $psb_style, false, [], PSB_VERSION );
+	}
+}
+wp_enqueue_style( $psb_style );
+wp_add_inline_style( $psb_style, wp_strip_all_tags( $styles ) );
+
+// First paint, before any stylesheet or view.js: keep the tall background layer inside
+// the section (inline style attribute; the same values as the rules above).
+$wrapper = get_block_wrapper_attributes( [ 'style' => "min-height: $minHeight; $clipCSS" ] );
+
 ?>
 <div
 	<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() is properly escaped ?>
-	<?php echo get_block_wrapper_attributes(); ?>
+	<?php echo $wrapper; ?>
 	id='<?php echo esc_attr( $id ); ?>'
 	data-attributes='<?php echo( esc_attr( wp_json_encode( $attributes) ) ); ?>'
 >
-  <style>
-    <?php
-    // CSS, not HTML: esc_html() would turn the quotes and & in url("…") into
-    // entities and break the image. The values are cleaned above; stripping
-    // tags as well keeps </style> out (the same as core's Additional CSS).
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-    echo wp_strip_all_tags( $styles );
-    ?>
-  </style>
 
   <div class='psbParallaxImg' data-speed='<?php echo esc_attr( $speed ) ?>'></div>
 

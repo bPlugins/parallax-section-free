@@ -1,8 +1,8 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-if (!class_exists('Freemius_Lite')) {
-    class Freemius_Lite
+if (!class_exists('PSB_Freemius_Lite')) {
+    class PSB_Freemius_Lite
     {
         private const SDK_VERSION = '2.12.0';
         private const API_ENDPOINT = 'https://api.bplugins.com/wp-json/freemius/v1/middleware/';
@@ -11,6 +11,7 @@ if (!class_exists('Freemius_Lite')) {
         private $_scope = null;
         private $headers = [];
         private $base_endpoint;
+        private $api_endpoint; // declared: a dynamic property is deprecated on PHP 8.2+.
 
         public function __construct($scope = null, $id = null, $public_key = null, $secret_key = null)
         {

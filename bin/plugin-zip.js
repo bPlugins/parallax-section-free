@@ -51,6 +51,8 @@ const ROOT_EXCLUDE = new Set( [
 	'zip',
 	'gulpfile.js',
 	'todo.txt',
+	// make-pot output for translators; translations come from translate.wordpress.org.
+	'languages',
 ] );
 
 // Excluded at any depth.
@@ -115,7 +117,11 @@ if ( leaked.length ) {
 // Blocks this free plugin may ship in build/blocks/.
 const FREE_BLOCKS = [ 'parallax-layers' ];
 // Files and folders that belong to Parallax Section Pro only.
-const PRO_PATHS = [ 'vendor/freemius', 'includes/fs.php', 'includes/LicenseActivation.php', 'includes/upgradePage.php' ];
+const PRO_PATHS = [
+	'vendor/freemius', 'includes/fs.php', 'includes/LicenseActivation.php', 'includes/upgradePage.php',
+	// Motion engines of the Pro blocks (Horizontal Scroll, Cinematic Reveal, Video Scrub).
+	'src/utils/motion/hscroll.js', 'src/utils/motion/reveal.js', 'src/utils/motion/scrub.js',
+];
 // Text that only Pro or lock code contains.
 const PRO_TEXT = /isPremium|psIsPremium|pipecheck|can_use_premium_code|@fs_premium_only|wp_org_gatekeeper|bplLicenseActive|activate_license|labelPro|bplProIdentifier|bPlProBadge|bpl-psb-view-update-modal|bpl-psb-pro-badge/;
 // Not scanned:

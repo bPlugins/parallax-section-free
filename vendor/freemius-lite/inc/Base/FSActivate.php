@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-class FSActivate extends FS_Lite
+class PSB_FSActivate extends PSB_FS_Lite
 {
 
     protected $url = 'https://api.bplugins.com/wp-json/data/v1/accept-data';
@@ -24,6 +24,8 @@ class FSActivate extends FS_Lite
         // ships with the SDK (assets/connect.svg).
         $this->config->icon = isset($this->config->icon) ? esc_url_raw($this->config->icon) : '';
         $this->config->connect_logo = plugin_dir_url(plugin_dir_path(__DIR__)) . 'assets/connect.svg';
+        self::$_instance = $this;
+        $this->repair_uninstall_hook();
         $this->register();
     }
 
@@ -47,7 +49,7 @@ class FSActivate extends FS_Lite
         add_action('admin_footer', [$this, 'initialize_opt_in']);
 
         add_action('wp_ajax_bsdk_fetch_info_' . $this->config->id, [$this, 'fetch_info']);
-        add_action('wp_ajax_fs_init', [$this, 'fs_init']);
+        add_action('wp_ajax_psb_fs_init', [$this, 'fs_init']);
         add_action('wp_ajax_fs_notice_dismiss_' . $this->config->slug, [$this, 'fs_notice_dismiss']);
         add_action('admin_notices', [$this, 'fs_admin_notice']);
 
@@ -76,12 +78,12 @@ class FSActivate extends FS_Lite
         if (!$notice) {
             return;
         }
-        echo "<div class='fs_notice_board' data-nonce='" . esc_attr(wp_create_nonce('fs_lite_nonce')) . "' data-slug='" . esc_attr($this->config->slug) . "' data data-notice='" . esc_attr(wp_json_encode($notice)) . "'></div>";
+        echo "<div class='fs_notice_board' data-nonce='" . esc_attr(wp_create_nonce('psb_fs_lite_nonce')) . "' data-slug='" . esc_attr($this->config->slug) . "' data data-notice='" . esc_attr(wp_json_encode($notice)) . "'></div>";
     }
 
     function fs_notice_dismiss()
     {
-        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'] ?? '')), "fs_lite_nonce") || current_user_can('manage_options') === false) {
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'] ?? '')), "psb_fs_lite_nonce") || current_user_can('manage_options') === false) {
             wp_send_json_error();
         }
         $fs_accounts = $this->get_fs_accounts();
@@ -92,7 +94,7 @@ class FSActivate extends FS_Lite
 
     function fs_init()
     {
-        if (!wp_verify_nonce(sanitize_text_field(wp_unslash(isset($_POST['nonce']) ? $_POST['nonce'] : '')), "fs_lite_nonce") || current_user_can('manage_options') === false) {
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash(isset($_POST['nonce']) ? $_POST['nonce'] : '')), "psb_fs_lite_nonce") || current_user_can('manage_options') === false) {
             wp_send_json_error();
         }
         try {
@@ -102,8 +104,9 @@ class FSActivate extends FS_Lite
 
             if (isset($info['is_skip_activation']) && $info['is_skip_activation'] === 'true') {
                 $site = $this->get_data();
-                $secret_key = (bool) $site->secret_key;
-                $public_key = (bool) $site->public_key;
+                $site = is_array($site) ? (object) $site : $site;
+                $secret_key = is_object($site) && !empty($site->secret_key);
+                $public_key = is_object($site) && !empty($site->public_key);
                 if ($secret_key && $public_key) {
                     if (isset($fs_accounts['plugin_data'][$this->config->slug]['is_anonymous'])) {
                         unset($fs_accounts['plugin_data'][$this->config->slug]['is_anonymous']);
@@ -113,7 +116,7 @@ class FSActivate extends FS_Lite
                 }
             } else {
                 if (isset($info['user_id']) && $info['user_id']) {
-                    $user_api = new Freemius_Lite('user', $info['user_id'], $info['user_public_key'], $info['user_secret_key']);
+                    $user_api = new PSB_Freemius_Lite('user', $info['user_id'], $info['user_public_key'] ?? '', $info['user_secret_key'] ?? '');
                     $site = (object) map_deep(wp_unslash(isset($_POST['site']) ? $_POST['site'] : []), 'sanitize_text_field');
                     $user_data = (array)$user_api->FS_Api('');
                     $fs_accounts = $this->get_fs_accounts($info['user_id'], $user_data, $site);
@@ -149,8 +152,8 @@ class FSActivate extends FS_Lite
     {
         $api = $this->event_hook();
         if ($api) {
-            register_uninstall_hook($this->__FILE__, ['FSActivate', '_uninstall_plugin']);
-            $api->plugin_deactivated('?sdk_ver=' . $this->fs_version . '&url=' . site_url(), $this->get_anonymous_id());
+            register_uninstall_hook($this->__FILE__, [__CLASS__, 'uninstall_hook']);
+            $api->plugin_deactivated('?sdk_ver=' . static::FS_VERSION . '&url=' . site_url(), $this->get_anonymous_id());
         }
     }
 
@@ -171,11 +174,37 @@ class FSActivate extends FS_Lite
         }
     }
 
+    /**
+     * Uninstall callback stored by register_uninstall_hook(). WordPress calls it
+     * statically, so it forwards to this plugin's instance.
+     */
+    public static function uninstall_hook()
+    {
+        if (self::$_instance) {
+            self::$_instance->_uninstall_plugin();
+        }
+    }
+
+    /**
+     * Older SDK copies stored ['FSActivate', '_uninstall_plugin'], a non-static
+     * method, which fails with a fatal error when the plugin is deleted. Point
+     * it at uninstall_hook(). Only that exact entry is replaced, never a
+     * callback the plugin registered itself.
+     */
+    private function repair_uninstall_hook()
+    {
+        $hooks = get_option('uninstall_plugins');
+        if (is_array($hooks) && isset($hooks[$this->base_name]) && $hooks[$this->base_name] === ['FSActivate', '_uninstall_plugin']) {
+            $hooks[$this->base_name] = [__CLASS__, 'uninstall_hook'];
+            update_option('uninstall_plugins', $hooks);
+        }
+    }
+
     function _uninstall_plugin()
     {
         $api = $this->event_hook();
         if ($api) {
-            $api->plugin_uninstall('?sdk_ver=' . $this->fs_version . '&url=' . site_url(), $this->get_anonymous_id());
+            $api->plugin_uninstall('?sdk_ver=' . static::FS_VERSION . '&url=' . site_url(), $this->get_anonymous_id());
         }
     }
 
@@ -193,14 +222,14 @@ class FSActivate extends FS_Lite
             return false;
         }
 
-        $api = new Freemius_Lite('install', $site->id, $site->public_key, $site->secret_key);
+        $api = new PSB_Freemius_Lite('install', $site->id, $site->public_key, $site->secret_key);
         return $api;
     }
 
     function fetch_info()
     {
         $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-        if (!wp_verify_nonce($nonce, "fs_lite_nonce") || current_user_can('manage_options') === false) {
+        if (!wp_verify_nonce($nonce, "psb_fs_lite_nonce") || current_user_can('manage_options') === false) {
             wp_send_json_error();
         }
 
@@ -209,7 +238,7 @@ class FSActivate extends FS_Lite
         $result = [];
         $thread = sanitize_text_field(isset($_POST['thread']) ? wp_unslash($_POST['thread']) : '');
         if ($thread === "permission_update") {
-            $api = new Freemius_Lite();
+            $api = new PSB_Freemius_Lite();
             $permissions = sanitize_text_field(isset($_POST['permissions']) ? wp_unslash($_POST['permissions']) : '');
             $is_enabled =  sanitize_text_field(isset($_POST['is_enabled']) ? wp_unslash($_POST['is_enabled']) : '') === 'true';
             $fs_accounts = $this->get_fs_accounts();
@@ -239,11 +268,12 @@ class FSActivate extends FS_Lite
                 $plugin_data = $fs_accounts['plugin_data'][$this->config->slug];
             }
             if (isset($fs_accounts['sites'][$this->config->slug])) {
+                $stored = (object) $fs_accounts['sites'][$this->config->slug];
                 $site = [
                     'scope' => 'install',
-                    'id' => $fs_accounts['sites'][$this->config->slug]->install_id,
-                    'public_key' => $fs_accounts['sites'][$this->config->slug]->public_key,
-                    'secret_key' => $fs_accounts['sites'][$this->config->slug]->secret_key
+                    'id' => $stored->install_id ?? '',
+                    'public_key' => $stored->public_key ?? '',
+                    'secret_key' => $stored->secret_key ?? ''
                 ];
             }
         }
@@ -270,19 +300,7 @@ class FSActivate extends FS_Lite
 
     function initialize_opt_in()
     {
-        // Only where enqueue_assets() loaded the opt-in form.
-        if (!$this->opt_in_assets_loaded) {
-            return;
-        }
-?>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                if (typeof bsdkOptInFormHandler === 'function') {
-                    bsdkOptInFormHandler('<?php echo esc_html($this->prefix) ?>');
-                }
-            });
-        </script>
-        <?php
+        // Kept for older callers; the start-up script is now added with wp_add_inline_script() in enqueue_assets().
     }
 
 
@@ -324,7 +342,9 @@ class FSActivate extends FS_Lite
                 {
                     $classes = "optInBtn ";
                     $this->marketing_allowed = $this->get_is_all_tracking_allowed();
-                    if ($this->marketing_allowed !== null) {
+                    // The dialog (bound to .optInBtn.<slug>) is only for sites that have answered the
+                    // opt-in (a site is stored); others get a plain link to the opt-in screen.
+                    if ((bool) $this->get_data()) {
                         $classes .= $this->config->slug;
                     }
 
@@ -351,7 +371,7 @@ class FSActivate extends FS_Lite
                         ?>
 
         <div
-            data-nonce="<?php echo esc_attr(wp_create_nonce('fs_lite_nonce')) ?>"
+            data-nonce="<?php echo esc_attr(wp_create_nonce('psb_fs_lite_nonce')) ?>"
             data-plugin-id="<?php echo esc_attr($this->config->id) ?>"
             data-slug="<?php echo esc_attr($this->config->slug) ?>"
             id="<?php echo esc_attr($this->prefix); ?>OptInForm">
@@ -365,14 +385,21 @@ class FSActivate extends FS_Lite
                     // admin-notice.js only renders the pending-activation notice, so it
                     // loads only while this plugin has one to show (see fs_admin_notice()).
                     if ($this->pending_notice()) {
-                        wp_enqueue_script("bsdk-admin-notice", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/admin-notice.js', ['react', 'react-dom', 'wp-util'], $this->version, true);
+                        wp_enqueue_script("psb-bsdk-admin-notice", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/admin-notice.js', ['react', 'react-dom', 'wp-util'], $this->version, true);
                     }
 
-                    if ($hook === 'plugins.php' || $hook === "admin_page_" . dirname($this->base_name) . '-opt-in') {
+                    // The opt-in screen. On the Plugins screen only when this site has opted in: then the plugin's
+                    // "Opt Out" link opens the opt-out dialog (bound to .optInBtn.<slug>). Otherwise the link is a
+                    // plain link to the opt-in screen and the Plugins screen loads nothing. Only for users who can
+                    // answer it (the AJAX needs manage_options).
+                    $is_opt_in_page = $hook === "admin_page_" . dirname($this->base_name) . '-opt-in';
+                    $opted_in       = $hook === 'plugins.php' && current_user_can('manage_options') && (bool) $this->get_data();
+                    if ($opted_in || $is_opt_in_page) {
                         $this->opt_in_assets_loaded = true;
-                        wp_enqueue_script("bsdk-opt-in", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/opt-in-form.js', ['react', 'react-dom', 'wp-util'], $this->version, true);
-                        wp_enqueue_style("bsdk-opt-in", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/opt-in-form.css', [], $this->version);
-                        wp_enqueue_style("bsdk-opt-in-style", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/style-opt-in-form.css', [], $this->version);
+                        wp_enqueue_script("psb-bsdk-opt-in", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/opt-in-form.js', ['react', 'react-dom', 'wp-util'], $this->version, true);
+                        wp_add_inline_script("psb-bsdk-opt-in", 'document.addEventListener("DOMContentLoaded",function(){if(typeof psbBsdkOptInFormHandler==="function"){psbBsdkOptInFormHandler(' . wp_json_encode($this->prefix) . ');}});');
+                        wp_enqueue_style("psb-bsdk-opt-in", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/opt-in-form.css', [], $this->version);
+                        wp_enqueue_style("psb-bsdk-opt-in-style", plugin_dir_url(plugin_dir_path(__DIR__)) . 'build/style-opt-in-form.css', [], $this->version);
                     }
                 }
 
@@ -385,12 +412,12 @@ class FSActivate extends FS_Lite
                 function opt_in_modal()
                 {
                     $screen = \get_current_screen();
-                    if ($screen->base === 'plugins') {
+                    if ($screen && $screen->base === 'plugins') {
         ?>
             <div
                 id="<?php echo esc_attr($this->prefix) ?>OptInModal"
                 data-slug="<?php echo esc_attr($this->config->slug) ?>"
-                data-nonce="<?php echo esc_attr(wp_create_nonce('fs_lite_nonce')) ?>"
+                data-nonce="<?php echo esc_attr(wp_create_nonce('psb_fs_lite_nonce')) ?>"
                 data-plugin-id="<?php echo esc_attr($this->config->id) ?>">
             </div>
 <?php
@@ -400,7 +427,7 @@ class FSActivate extends FS_Lite
                 function get_is_all_tracking_allowed()
                 {
                     $fs_accounts = $this->get_fs_accounts();
-                    $plugin_data = (object) $fs_accounts['plugin_data'][$this->config->slug] ?? null;
+                    $plugin_data = isset($fs_accounts['plugin_data'][$this->config->slug]) ? (object) $fs_accounts['plugin_data'][$this->config->slug] : null;
 
                     if (
                         !$plugin_data ||
@@ -410,9 +437,9 @@ class FSActivate extends FS_Lite
                         return null;
                     }
 
-                    return $plugin_data->is_user_tracking_allowed &&
-                        $plugin_data->is_site_tracking_allowed &&
-                        $plugin_data->is_events_tracking_allowed &&
-                        $plugin_data->is_extensions_tracking_allowed;
+                    return !empty($plugin_data->is_user_tracking_allowed) &&
+                        !empty($plugin_data->is_site_tracking_allowed) &&
+                        !empty($plugin_data->is_events_tracking_allowed) &&
+                        !empty($plugin_data->is_extensions_tracking_allowed);
                 }
             }

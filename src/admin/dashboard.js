@@ -1,10 +1,9 @@
 import { createRoot } from 'react-dom/client';
 
-import DealPage from '../../../bpl-tools/Admin/DealPage';
 
 import './dashboard.scss';
 import App from './Components/App';
-import { dashboardInfo, dealPageInfo } from './utils/data';
+import { dashboardInfo } from './utils/data';
 
 // Reads the JSON printed on the container, renders into it, then removes the attribute.
 // The script loads on every plugin admin page (Account, Contact…) — only some have a mount.
@@ -32,7 +31,4 @@ const mount = (id, render) => {
 
 document.addEventListener('DOMContentLoaded', () => {
 	mount('psbDashboard', (info) => <App {...dashboardInfo(info)} />);
-
-	// The sale page, shown under its own submenu while a sale runs (includes/Deal.php)
-	mount('psbDeal', (info) => <DealPage {...dealPageInfo(info)} />);
 });

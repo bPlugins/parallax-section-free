@@ -118,6 +118,8 @@ if ( ! php ) {
 
 // ── 4. Clean build ──────────────────────────────────────────────────────────
 step( 4, 'Clean build' );
+// The dashboard's Pricing / Feature Comparison data ships with the plugin (no request to api.bplugins.com).
+run( process.execPath, [ path.join( __dirname, 'product-data.js' ) ], 'Product data' );
 fs.rmSync( path.join( ROOT, 'build' ), { recursive: true, force: true } );
 // Same as `npm run build`: this build needs the larger heap.
 run( process.execPath, [

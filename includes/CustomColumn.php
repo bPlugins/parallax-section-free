@@ -27,13 +27,13 @@ if ( ! class_exists( 'PSB_CustomColumn' ) ) {
 
 			$shortcode = sprintf( '[parallax_section id=%d]', $post_id );
 			printf(
-				'<div class="bPlAdminShortcode" id="bPlAdminShortcode-%1$s">
-					<input value="%2$s" onclick="copyBPlAdminShortcode(\'%3$s\')" readonly>
-					<span class="tooltip">%4$s</span>
+				// No inline onclick: build/admin-post.js copies on click (bound to .psbAdminShortcode input).
+				'<div class="psbAdminShortcode" id="psbAdminShortcode-%1$s">
+					<input value="%2$s" readonly>
+					<span class="tooltip">%3$s</span>
 				</div>',
 				esc_attr( $post_id ),
 				esc_attr( $shortcode ),
-				esc_js( $post_id ),
 				esc_html__( 'Copy To Clipboard', 'parallax-section' )
 			);
 		}
