@@ -170,6 +170,7 @@ export const dashboardInfo = (info) => {
           "Fixed: the welcome banner on the plugin dashboard no longer appears oversized",
           "Fixed: a PHP 8.2 notice from the usage-data opt-in",
           "Removed: unused files and old translation files (translations come from translate.wordpress.org)",
+          "Changed: the plugin download now holds only the compiled plugin; the source code (with build steps) is public on GitHub, tagged for each release (see the Source code section)",
           "Changed: a new default background photo (a misty mountain view, public domain); sections that use your own image are not affected",
         ],
       },
