@@ -139,11 +139,16 @@ Please report security bugs found in the source code of the Parallax Section Blo
 
 == Source code ==
 
-The JavaScript and CSS in the plugin's `build` folder are compiled. The human-readable source is included in the plugin itself, in the `src` folder, together with the build files `package.json`, `package-lock.json`, `webpack.config.js` and `build-tools`. The same source, with the build scripts in `bin`, is in our public repository https://github.com/bPlugins/parallax-section-free (tag v2.6.1 for this release).
+The JavaScript and CSS in the plugin's `build` folder are compiled. The download holds only the compiled plugin. The human-readable source code is public on GitHub:
+
+* Source for this release (2.6.1): https://github.com/bPlugins/parallax-section-free/tree/v2.6.1
+* Repository: https://github.com/bPlugins/parallax-section-free
+
+The `src` folder holds the blocks, the dashboard and the editor code; `package.json`, `package-lock.json`, `webpack.config.js` and the helpers in `bin` and `build-tools` are the build setup.
 
 Some editor controls and dashboard components come from bpl-tools, our shared open-source library: https://github.com/bPlugins/bpl-tools (this release was built from tag v2.3.1, commit 5e007c556effbd06b347a8d557c5407b3c9d8524).
 
-The usage-data opt-in in `vendor/freemius-lite` is our freemius-lite library (https://github.com/bPlugins/freemius-lite). The source of its two scripts (`build/opt-in-form.js`, `build/admin-notice.js`) is included in `vendor/freemius-lite/src`: it is `src` of that repository at commit 6a782256284d8a059b139d74610b39a2bdef36cd, with one change (the plugin icon and the Freemius logo come from the plugin itself, not from another site). Build it with `npx wp-scripts build src/opt-in/opt-in-form.js src/opt-in/admin-notice.js` (@wordpress/scripts); `bin/scope-fs-lite.js` in our public repository then gives the scripts and PHP this plugin's own names.
+The usage-data opt-in in `vendor/freemius-lite` is our freemius-lite library (https://github.com/bPlugins/freemius-lite). The source of its two scripts (`build/opt-in-form.js`, `build/admin-notice.js`) is `src` of that repository at commit 6a782256284d8a059b139d74610b39a2bdef36cd, with one change (the plugin icon and the Freemius logo come from the plugin itself, not from another site). Build it with `npx wp-scripts build src/opt-in/opt-in-form.js src/opt-in/admin-notice.js` (@wordpress/scripts); `bin/scope-fs-lite.js` in our public repository then gives the scripts and PHP this plugin's own names.
 
 Libraries included in the build: React Router 7 (MIT) in the dashboard, and freemius-lite 2.12.0 (bPlugins, GPLv2 or later, like this plugin) in `vendor/freemius-lite`.
 
@@ -151,10 +156,10 @@ Images: `public/images/parallax-section-default.jpg` (the default section backgr
 
 To build the plugin yourself (Node.js 18 or newer):
 
-1. Put the `parallax-section` folder and bpl-tools side by side in the same folder, for example `wp-content/plugins`:
-   `git clone https://github.com/bPlugins/bpl-tools.git`
-   `git -C bpl-tools checkout v2.3.1`
-2. In the `parallax-section` folder, run `npm ci` and then `npm run build`.
+1. Clone both repositories side by side in the same folder, for example `wp-content/plugins`:
+   `git clone --branch v2.6.1 https://github.com/bPlugins/parallax-section-free.git parallax-section`
+   `git clone --branch v2.3.1 https://github.com/bPlugins/bpl-tools.git`
+2. In the `parallax-section` folder, run `npm install` and then `npm run build`.
 
 The build is written to the `build` folder. bpl-tools needs no install of its own; it uses the packages installed in `parallax-section`.
 
@@ -199,6 +204,7 @@ The dashboard and the shortcode editor have "Live demo" and "Watch video" links.
 * Fixed: the welcome banner on the plugin dashboard no longer appears oversized
 * Fixed: a PHP 8.2 notice from the usage-data opt-in
 * Removed: unused files and old translation files (translations come from translate.wordpress.org)
+* Changed: the plugin download now holds only the compiled plugin; the source code (with build steps) is public on GitHub, tagged for each release (see the Source code section)
 * Changed: a new default background photo (a misty mountain view, public domain); sections that use your own image are not affected
 * Tested with WordPress 7.2
 

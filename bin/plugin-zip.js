@@ -5,10 +5,11 @@
  * `parallax-section/` folder. Parallax Section Pro is a separate plugin in its
  * own repo (../parallax-section-pro) and is zipped from there.
  *
- * wordpress.org (Guideline 4, source code): the human-readable source ships
- * too — src/, build-tools/, package.json, package-lock.json and
- * webpack.config.js — so build/ can be rebuilt from the zip (see readme.txt,
- * "Source code"). Excludes node_modules and other dev-only files.
+ * wordpress.org (Guideline 4, source code): the download holds only the
+ * compiled plugin. The human-readable source (src/, build-tools/, package.json,
+ * package-lock.json, webpack.config.js and the freemius-lite SDK source) is NOT
+ * shipped; it is public on GitHub, tagged for each release, with build steps in
+ * readme.txt, "Source code". Excludes node_modules and other dev-only files.
  *
  * wordpress.org (Guideline 5, trialware): the zip is refused if Pro or licence
  * code would slip in — Pro blocks, the premium Freemius SDK, licence
@@ -53,11 +54,25 @@ const ROOT_EXCLUDE = new Set( [
 	'todo.txt',
 	// make-pot output for translators; translations come from translate.wordpress.org.
 	'languages',
+	// Human-readable source + build setup: the download ships only the compiled
+	// plugin; the source is public on GitHub (see readme.txt, "Source code").
+	'src',
+	'build-tools',
+	'package.json',
+	'package-lock.json',
+	'webpack.config.js',
+] );
+
+// Nested folders that never ship (relative POSIX paths under the root).
+// The freemius-lite SDK source is excluded too; only its compiled build ships.
+const NESTED_EXCLUDE = new Set( [
+	'vendor/freemius-lite/src',
 ] );
 
 // Excluded at any depth.
-const skip = ( name, isRoot ) =>
+const skip = ( name, isRoot, rel ) =>
 	( isRoot && ( ROOT_EXCLUDE.has( name ) || name.startsWith( '.' ) || /^freemius-config.*\.json$/.test( name ) ) ) ||
+	( rel && NESTED_EXCLUDE.has( rel ) ) ||
 	name.endsWith( '.zip' ) ||
 	name.endsWith( '.md' ) ||
 	'.DS_Store' === name;
@@ -78,16 +93,17 @@ fs.rmSync( ZIP, { force: true } );
 fs.mkdirSync( STAGE, { recursive: true } );
 
 // ── Stage ───────────────────────────────────────────────────────────────────
-const copy = ( from, to, isRoot = false ) => {
+const copy = ( from, to, isRoot = false, relBase = '' ) => {
 	for ( const entry of fs.readdirSync( from, { withFileTypes: true } ) ) {
-		if ( skip( entry.name, isRoot ) ) {
+		const rel = relBase ? `${ relBase }/${ entry.name }` : entry.name;
+		if ( skip( entry.name, isRoot, rel ) ) {
 			continue;
 		}
 		const src = path.join( from, entry.name );
 		const dest = path.join( to, entry.name );
 		if ( entry.isDirectory() ) {
 			fs.mkdirSync( dest, { recursive: true } );
-			copy( src, dest );
+			copy( src, dest, false, rel );
 		} else if ( entry.isFile() ) {
 			fs.copyFileSync( src, dest );
 		}
@@ -129,7 +145,7 @@ const PRO_TEXT = /isPremium|psIsPremium|pipecheck|can_use_premium_code|@fs_premi
 //   has generic method names (can_use_premium_code, is_premium);
 // - build-tools/strip-premium-loader.js and webpack.config.js name isPremium and
 //   the Pro-lock classes because they remove them at build time.
-// Everything else is scanned, src/ included.
+// Everything staged is scanned (src/ no longer ships; it is not staged).
 // No images, fonts or styles loaded from other servers (wordpress.org Guideline 8):
 // these hosts once served the default image, icons and fonts; they are bundled
 // or removed now (WPORG-AUDIT.md, section 3).
