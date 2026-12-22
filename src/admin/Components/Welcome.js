@@ -1,4 +1,9 @@
 import { Overview, GettingStarted, Changelog, Info } from '../../../../bpl-tools/Admin/Welcome';
+// The page layout CSS (.heroRow two columns, .contentRow). Imported here on purpose: bpl-tools
+// marks its index.js files side-effect free, so importing only the named parts above
+// makes webpack skip Welcome/index.js and the style.scss it imports — which left the hero
+// stacked full width, blowing up the banner. Import it directly so the two-column layout loads.
+import '../../../../bpl-tools/Admin/Welcome/style.scss';
 import BlocksCard from '../../../../bpl-tools/Admin/Blocks/Card';
 import ProAds from './ProAds';
 

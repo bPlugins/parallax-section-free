@@ -167,6 +167,7 @@ export const dashboardInfo = (info) => {
           "Improved: the Pricing and Feature Comparison pages use data included in the plugin; the dashboard contacts no server",
           "Improved: the usage-data opt-in loads its files only where needed and never deactivates another plugin",
           "Fixed: the dashboard \"Start Now\" button now works on sites installed in a sub-folder",
+          "Fixed: the welcome banner on the plugin dashboard no longer appears oversized",
           "Fixed: a PHP 8.2 notice from the usage-data opt-in",
           "Removed: unused files and old translation files (translations come from translate.wordpress.org)",
           "Changed: a new default background photo (a misty mountain view, public domain); sections that use your own image are not affected",
